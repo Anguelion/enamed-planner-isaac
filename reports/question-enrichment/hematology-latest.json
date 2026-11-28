@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T15:38:40.207Z",
+  "generatedAt": "2026-11-28T23:44:05.988Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
@@ -7,48 +7,48 @@
   "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-d75c7eb74e655136",
-      "number": "1076i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-8e6b2e18f0466905",
+      "number": "1070a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-c8402d1b43e1af10",
-      "number": "1077i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-eb74092fdff86dbe",
+      "number": "1071a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-773c3be46212a145",
-      "number": "1078i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
+      "id": "anki-hematologia-medicina-transfusional-3d15719372fb2830",
+      "number": "1002k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-d0a8f6c1736398a2",
-      "number": "1079i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
+      "id": "anki-hematologia-medicina-transfusional-bcd8cdfd5dacedc9",
+      "number": "1003k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-9e26e165dbf692ab",
-      "number": "1080i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
+      "id": "anki-hematologia-medicina-transfusional-a9c4e4c71fb07abc",
+      "number": "1004k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-a9fba7d2727b33d1",
-      "number": "1001k",
+      "id": "anki-hematologia-medicina-transfusional-ec2050110554f408",
+      "number": "1005k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",

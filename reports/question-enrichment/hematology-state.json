@@ -6004,9 +6004,9 @@
     "anki-hematologia-introducao-ao-estudo-das-anemias-8e6b2e18f0466905": {
       "number": "1070a",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-07T21:56:52.546Z",
-      "nextAttemptAt": "2026-11-28T21:56:52.546Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-11-28T23:44:06.392Z",
+      "nextAttemptAt": "2026-12-26T23:44:06.392Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -6014,9 +6014,9 @@
     "anki-hematologia-introducao-ao-estudo-das-anemias-eb74092fdff86dbe": {
       "number": "1071a",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-07T21:56:57.893Z",
-      "nextAttemptAt": "2026-11-28T21:56:57.893Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-11-28T23:44:11.665Z",
+      "nextAttemptAt": "2026-12-26T23:44:11.665Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8020,7 +8020,47 @@
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-3d15719372fb2830": {
+      "number": "1002k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-28T23:44:16.887Z",
+      "nextAttemptAt": "2026-12-05T23:44:16.887Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-bcd8cdfd5dacedc9": {
+      "number": "1003k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-28T23:44:22.144Z",
+      "nextAttemptAt": "2026-12-05T23:44:22.144Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-a9c4e4c71fb07abc": {
+      "number": "1004k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-28T23:44:27.369Z",
+      "nextAttemptAt": "2026-12-05T23:44:27.369Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-ec2050110554f408": {
+      "number": "1005k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-28T23:44:32.641Z",
+      "nextAttemptAt": "2026-12-05T23:44:32.641Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-11-28T15:39:06.578Z"
+  "updatedAt": "2026-11-28T23:44:32.641Z"
 }
