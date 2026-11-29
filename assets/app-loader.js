@@ -105,6 +105,7 @@
         'assets/study-workspace.js',
         'assets/vendor/fflate.js',
         'assets/local-storage-codec.js',
+        'assets/flashcard-packages.js',
         'assets/planner.js'
       ]) await loadScript(script);
       window.ENAMED_ICONS?.hydrateIcons(document);

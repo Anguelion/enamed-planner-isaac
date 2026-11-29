@@ -1,4 +1,4 @@
-const CACHE_NAME = 'soqueromed-shell-v361';
+const CACHE_NAME = 'soqueromed-shell-v362';
 const APP_SHELL = [
   './',
   './manifest.webmanifest',
@@ -32,6 +32,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/__focus/')) return;
+  if (url.pathname.includes('/flashcard_library/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -50,6 +51,7 @@ self.addEventListener('fetch', event => {
 
   const networkFirst = url.pathname.endsWith('/assets/personal-ui.js')
     || url.pathname.endsWith('/assets/local-storage-codec.js')
+    || url.pathname.endsWith('/assets/flashcard-packages.js')
     || url.pathname.endsWith('/assets/vendor/fflate.js')
     || url.pathname.endsWith('/assets/study-workspace.js')
     || url.pathname.endsWith('/assets/radar-saude.css')

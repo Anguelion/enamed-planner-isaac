@@ -6,6 +6,8 @@ tools/
 node_modules/
 __pycache__/
 .cloudflare-dist/
+/flashcard_library/
+*.apkg
 video_library/media/
 *.mp4
 *.mkv

@@ -806,6 +806,14 @@ body.dark .question-difficulty-btn.difficulty-dificil.active{background:#4a211f;
 .flashcard-md-tool.color{min-width:24px;width:24px;height:24px;padding:0;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 .flashcard-md-tool.color.blue{background:#1769e0}.flashcard-md-tool.color.green{background:#109b72}.flashcard-md-tool.color.red{background:#db3b35}
 .flashcard-rich-text{min-width:0;overflow-wrap:anywhere}
+.flashcard-private-library{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px}
+.flashcard-private-library p{flex-basis:100%;margin:0}
+.flashcard-private-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.flashcard-private-actions select{max-width:min(340px,100%);min-width:0}
+.flashcard-package-content img{max-width:100%;height:auto;object-fit:contain}
+.flashcard-package-content figure{margin:8px 0}
+.flashcard-package-content details{margin-top:12px}
+.flashcard-package-content summary{cursor:pointer}
 .flashcard-rich-text mark{padding:1px 3px;border-radius:3px;background:#fff1a8;color:#352d10}
 .flashcard-text-blue{color:var(--blue,#1769e0)}.flashcard-text-green{color:var(--green,#087b5a)}.flashcard-text-red{color:var(--red,#c7332e)}
 .flashcard-md-heading{display:block;margin:4px 0 8px;font-weight:900;line-height:1.2}

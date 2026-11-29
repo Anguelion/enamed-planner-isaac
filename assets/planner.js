@@ -116,10 +116,10 @@ const INITIAL_ROUTE = PlannerUX?.parseRoute(window.location.hash) || {tab:''};
 const LESSON_MIN_QUESTIONS = 10;
 const LESSON_MIN_FLASHCARDS = 10;
 const DAILY_STUDY_MINUTE_OPTIONS = [10, 25, 45, 90, 120];
-const STUDY_PLAN_LEGACY_VERSION = 'block12-duration-2026-11-16-v1';
-const STUDY_PLAN_VERSION = 'block12-duration-2026-11-16-v2';
+const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2'];
+const STUDY_PLAN_VERSION = 'block12-duration-2026-11-29-v3';
 const STUDY_PLAN_START_BLOCK = 12;
-const STUDY_PLAN_START_DATE = '2026-11-16';
+const STUDY_PLAN_START_DATE = '2026-11-30';
 const STUDY_PLAN_DAILY_MINUTES = 120;
 const STUDY_PLAN_CONTENT_MINUTES = 90;
 const STUDY_PLAN_PRACTICE_MINUTES = 20;
@@ -691,10 +691,15 @@ function hasStudyPlanActivityToday(items,date) {
     if(!slots.length) continue;
     ids.add(item.id);
     const parts = studyPlanParts(item);
+    const reading=state.materials?.[STUDY_PLAN_READINGS[`${item.block}:${item.lessonOrder}`]];
+    if(reading?.completed && studyDateKey(reading.completedAt || reading.completedUpdatedAt)===date) return true;
     if(slots.some(slot=>{
-      if(!slot.videoId) return studyPlanReadingCompleted(item) || statusOf(item)==='Concluído';
+      if(!slot.videoId) return false;
       const part=parts.find(entry=>entry.video.id===slot.videoId);
-      return studyPlanVideoCheckpoint(slot.videoId)>slot.start || (part && studyPlanPartWatched(part));
+      const player=state.videoPlayer || {};
+      const progressAt=Math.max(timestampOf(player.resumeUpdatedAt?.[slot.videoId]),timestampOf(player.progress?.[slot.videoId]?.updatedAt));
+      return (studyPlanVideoCheckpoint(slot.videoId)>slot.start && progressAt && studyDateKey(progressAt)===date)
+        || (part && part.alternatives.some(video=>player.watched?.[video.id] && studyDateKey(player.watchedAt?.[video.id] || player.watchedUpdatedAt?.[video.id])===date));
     })) return true;
   }
   return (state.studySessions || []).some(session=>session.date===date && ids.has(session.scheduleId) && n(session.seconds)>0)
@@ -708,13 +713,25 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
     .sort((a,b)=>n(a.block)-n(b.block) || n(a.lessonOrder)-n(b.lessonOrder) || n(a.row)-n(b.row));
   if(!ordered.length) return false;
   const plannedCount = ordered.filter(item => item.studySlots?.length && item.studySlots[0].date===item.date).length;
+  const reviewDates = state.reschedule?.previousReviewDates;
+  const reviewsAligned = reviewDates && previousBlockReviewSchedule().every(review=>/^\d{4}-\d{2}-\d{2}$/.test(reviewDates[review.key] || ''));
   if(state.schedulePlanVersion === STUDY_PLAN_VERSION && state.reschedule?.version===STUDY_PLAN_VERSION
-    && plannedCount===state.reschedule.plannedLessons && ordered.length===state.reschedule.eligibleLessons) return false;
+    && plannedCount===state.reschedule.plannedLessons && ordered.length===state.reschedule.eligibleLessons && reviewsAligned) return false;
 
-  const legacy = state.schedulePlanVersion===STUDY_PLAN_LEGACY_VERSION || state.reschedule?.version===STUDY_PLAN_LEGACY_VERSION;
-  const migrationDay = legacy && referenceDate>STUDY_PLAN_START_DATE ? referenceDate : STUDY_PLAN_START_DATE;
+  const legacy = STUDY_PLAN_LEGACY_VERSIONS.includes(state.schedulePlanVersion) || STUDY_PLAN_LEGACY_VERSIONS.includes(state.reschedule?.version);
+  const migrationDay = referenceDate>STUDY_PLAN_START_DATE ? referenceDate : STUDY_PLAN_START_DATE;
   const preserveToday = legacy && migrationDay===referenceDate && hasStudyPlanActivityToday(ordered,migrationDay);
   const effectiveFrom = nextStudyPlanDate(preserveToday ? addDays(migrationDay,1) : migrationDay);
+  const previousReviewDates = {};
+  const previousReviews = previousBlockReviewSchedule();
+  let reviewDate = effectiveFrom;
+  for(const review of previousReviews) {
+    if(review.done) previousReviewDates[review.key]=review.date;
+    else {
+      previousReviewDates[review.key]=reviewDate;
+      reviewDate=nextStudyPlanDate(addDays(reviewDate,1));
+    }
+  }
   const partsByLesson = new Map();
   const preservedByLesson = new Map();
   const lessons = ordered.filter(item => {
@@ -722,9 +739,11 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
     // mesmo ID. O plano só reserva tempo para o que falta.
     const parts = studyPlanParts(item);
     const read = studyPlanReadingCompleted(item);
-    const contentDone = read || (parts.length && parts.every(studyPlanPartWatched));
+    const contentDone = read || (parts.length && parts.every(part=>studyPlanPartWatched(part)
+      || (n(part.video.durationSeconds)>0 && studyPlanVideoCheckpoint(part.video.id)>=n(part.video.durationSeconds))));
     const lessonDone = contentDone && completedQuestions(item)>=LESSON_MIN_QUESTIONS && completedFlashcards(item)>=LESSON_MIN_FLASHCARDS;
     const preserved = legacy ? (item.studySlots || []).flatMap(slot=>{
+      if(lessonDone) return [slot];
       if(preserveToday && slot.date===migrationDay) return [slot];
       if(slot.date>=migrationDay) return [];
       if(!slot.videoId) return (slot.practice ? lessonDone : read) ? [slot] : [];
@@ -744,7 +763,7 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
     const pending = parts.filter(part=>!studyPlanPartWatched(part)).flatMap(part=>{
       const duration = n(part.video.durationSeconds);
       const coveredEnd = preserved.reduce((end,slot)=>slot.videoId===part.video.id ? Math.max(end,n(slot.end)) : end,0);
-      const resumeFrom = legacy ? Math.max(coveredEnd,Math.floor(studyPlanVideoCheckpoint(part.video.id))) : 0;
+      const resumeFrom = Math.max(coveredEnd,Math.floor(studyPlanVideoCheckpoint(part.video.id)));
       if(duration>0 && resumeFrom>=duration) return [];
       return [{...part,resumeFrom}];
     });
@@ -774,6 +793,7 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
     fromBlock:STUDY_PLAN_START_BLOCK,
     restartDate:STUDY_PLAN_START_DATE,
     effectiveFrom,
+    previousReviewDates,
     migratedAt:nowIso(),
     dailyMinutes:STUDY_PLAN_DAILY_MINUTES,
     contentMinutes:STUDY_PLAN_CONTENT_MINUTES,
@@ -1284,8 +1304,12 @@ function ensureQuestionStatsIndex() {
 function flashcardStatsForSchedule(scheduleId) {
   if(renderCache.flashcardStats.has(scheduleId)) return renderCache.flashcardStats.get(scheduleId);
   const cards = flashcardAllRecords().filter(card => card.scheduleId === scheduleId);
-  const reviews = cards.reduce((sum, card) => sum + n(state.flashcardProgress[card.id]?.reviews), 0);
-  const stats = { cards: cards.length, reviews };
+  const lesson = state.schedule.find(item => item.id === scheduleId);
+  const entry = activePrivateFlashcards()?.metadata?.lessons.find(item => item.block === n(lesson?.block) && item.lessonOrder === n(lesson?.lessonOrder));
+  const editable = cards.filter(card => !card.staticPackage);
+  const reviews = editable.reduce((sum, card) => sum + n(state.flashcardProgress[card.id]?.reviews), 0)
+    + (entry ? Object.values(state.flashcardProgress).reduce((sum, progress) => sum + (progress?.packageKey === entry.key ? n(progress.reviews) : 0), 0) : 0);
+  const stats = { cards: editable.length + (entry?.cardCount || 0), reviews };
   renderCache.flashcardStats.set(scheduleId, stats);
   return stats;
 }
@@ -3097,6 +3121,7 @@ function applyCloudAuthSession(event, session) {
   const wasLoggedOut = !currentUser;
   currentUser = session?.user || null;
   const accountChanged = currentUser ? activateAccountState(currentUser.id) : false;
+  if(privateFlashcardScope !== privateFlashcardAccount()) preparePrivateFlashcards();
   updateAccountUI();
   if(!currentUser) {
     StudyWorkspace.resetAccountUI();
@@ -4433,14 +4458,16 @@ function previousBlockReviewSchedule() {
       if(!slot.practice) contentByDate.set(slot.date,(contentByDate.get(slot.date)||0)+n(slot.minutes));
     }
   }
-  let date = STUDY_PLAN_START_DATE;
+  const hasLegacyPlan = STUDY_PLAN_LEGACY_VERSIONS.includes(state.reschedule?.version) || STUDY_PLAN_LEGACY_VERSIONS.includes(state.schedulePlanVersion);
+  let date = hasLegacyPlan ? state.reschedule?.restartDate || '2026-11-16' : STUDY_PLAN_START_DATE;
   return topics.map(item=>{
     while(STUDY_PLAN_BREAK_DATES.includes(date)) date=nextWeekday(addDays(date,1));
     const key = `${item.block}:${item.lessonOrder || item.row}`;
-    const legacyDay = state.reschedule?.effectiveFrom && date<state.reschedule.effectiveFrom;
+    const scheduledDate = state.reschedule?.previousReviewDates?.[key] || date;
+    const legacyDay = state.reschedule?.effectiveFrom && scheduledDate<state.reschedule.effectiveFrom;
     const practiceMinimum = legacyDay ? 10 : STUDY_PLAN_PRACTICE_MINUTES;
-    const minutes = Math.min(15,Math.max(10,STUDY_PLAN_DAILY_MINUTES-(contentByDate.get(date)||0)-practiceMinimum));
-    const entry = {item,key,date,minutes,done:state.previousBlockReviews?.[key]?.done===true};
+    const minutes = Math.min(15,Math.max(10,STUDY_PLAN_DAILY_MINUTES-(contentByDate.get(scheduledDate)||0)-practiceMinimum));
+    const entry = {item,key,date:scheduledDate,minutes,done:state.previousBlockReviews?.[key]?.done===true};
     date=nextWeekday(addDays(date,1));
     return entry;
   });
@@ -4707,7 +4734,7 @@ function startDailyStudyAction(date) {
   if(next.type==='video') openPlannedStudySlot(next.item.id,next.index,next.minutes);
   else if(next.type==='material') openMaterialsForSchedule(next.item.id);
   else if(next.type==='questions') openQuestionsForSchedule(next.item.id,{maxQuestions:next.limit,reviewWhenDone:true});
-  else if(next.type==='previous') openQuestionsForSchedule(next.item.id,{review:true});
+  else if(next.type==='previous') startPreviousLessonReview(next.item,next.minutes);
   else if(next.type==='review') startCadernoReviewSession({limit:next.limit});
   else if(next.limit>=3) startDiagnosticSimulado(next.limit,Math.min(next.minutes,next.limit*3));
   else navigateToTab('questoes');
@@ -9079,9 +9106,11 @@ function videoCountRing(lesson) {
 function renderLessonFlashcardPanel(schedule) {
   if(!schedule) return '';
   const linked = flashcardsForSchedule(schedule.id);
-  const due = linked.filter(card => isFlashcardDue(card)).length;
+  const count = flashcardStatsForSchedule(schedule.id).cards;
+  const editable = linked.some(card => !card.staticPackage);
+  const due = linked.filter(card => flashcardProgress(card).reviews > 0 && isFlashcardDue(card)).length;
   const target = lessonFlashcardTarget(schedule);
-  return `<div class="flashcard-editor lesson-flashcard-panel"><div class="section-title"><div><h3>Flashcards desta aula</h3><div class="muted">${linked.length} ${linked.length===1?'card vinculado':'cards vinculados'} · ${due} para revisar hoje · meta ${target}</div></div><div class="lesson-flashcard-actions"><button class="tiny-btn primary" data-lesson-fc-review="${escapeAttr(schedule.id)}">Revisar</button><button class="tiny-btn" data-lesson-fc-import="${escapeAttr(schedule.id)}" title="Importar um arquivo do Anki direto para esta aula">Importar para esta aula</button>${linked.length?`<button class="tiny-btn danger" data-lesson-fc-clear="${escapeAttr(schedule.id)}" title="Excluir todos os cards vinculados a esta aula">Excluir todos</button>`:''}</div></div><input class="hidden" id="lessonFlashcardImportFile" type="file" accept=".tsv,.txt,.csv"></div>`;
+  return `<div class="flashcard-editor lesson-flashcard-panel"><div class="section-title"><div><h3>Flashcards desta aula</h3><div class="muted">${count} ${count===1?'card vinculado':'cards vinculados'} · ${due} para revisar hoje · meta ${target}</div></div><div class="lesson-flashcard-actions"><button class="tiny-btn primary" data-lesson-fc-review="${escapeAttr(schedule.id)}">Revisar</button><button class="tiny-btn" data-lesson-fc-import="${escapeAttr(schedule.id)}" title="Importar um arquivo do Anki direto para esta aula">Importar para esta aula</button>${editable?`<button class="tiny-btn danger" data-lesson-fc-clear="${escapeAttr(schedule.id)}">Excluir cards editáveis</button>`:''}</div></div><input class="hidden" id="lessonFlashcardImportFile" type="file" accept=".tsv,.txt,.csv"></div>`;
 }
 // Onde mora cada card, para o editor saber qual handler de edição usar.
 function flashcardEditorSourceAttr(card) {
@@ -9104,7 +9133,7 @@ function lessonEditorFlashcards(source, schedule) {
   if(!schedule) return flashcardsNewestFirst(drafts);
   // flashcardsForSchedule descarta cards sem conteúdo; sem isto, o card recém
   // criado pelo botão "+ Flashcard" (que nasce em branco) sumiria da tela.
-  const linked = flashcardsForSchedule(schedule.id);
+  const linked = flashcardsForSchedule(schedule.id).filter(card => !card.staticPackage);
   const seen = new Set(linked.map(card => card.id));
   return flashcardsNewestFirst([...linked, ...drafts.filter(card => !seen.has(card.id))]);
 }
@@ -9708,7 +9737,7 @@ function renderAulasContent() {
   lessonImportInput?.addEventListener('change', event => startFlashcardImport(event, {scheduleId: event.currentTarget.dataset.scheduleId || ''}));
   document.querySelector('[data-lesson-fc-clear]')?.addEventListener('click', event => {
     const scheduleId = event.currentTarget.dataset.lessonFcClear;
-    const linked = flashcardsForSchedule(scheduleId);
+    const linked = flashcardsForSchedule(scheduleId).filter(card=>!card.staticPackage);
     if(!linked.length) return;
     if(!confirm(`Excluir os ${linked.length} flashcards vinculados a esta aula? Não dá para desfazer.`)) return;
     const removed = deleteFlashcardsByIds(linked.map(card => card.id));
@@ -10312,8 +10341,73 @@ function flashcardHasContent(card) {
   if(card.cardType === 'cloze') return flashcardClozeNumbers(card.front).length > 0;
   return Boolean(card.back);
 }
+const privateFlashcards = window.ENAMED_FLASHCARD_PACKAGES;
+let privateFlashcardScope;
+let privateFlashcardReady;
+let privateFlashcardImporting = false;
+let privateFlashcardMessage = '';
+
+function privateFlashcardAccount() {
+  return currentUser?.id || (isLocalPlanner() ? activeAccountId || 'local' : '');
+}
+function preparePrivateFlashcards() {
+  if(!privateFlashcards) return Promise.resolve();
+  const owner = privateFlashcardAccount();
+  if(privateFlashcardScope === owner) return privateFlashcardReady;
+  privateFlashcardScope = owner;
+  privateFlashcardMessage = '';
+  renderCache.flashcardStats.clear();
+  privateFlashcardReady = privateFlashcards.init({
+    accountId:owner,
+    allowLocal:isLocalPlanner() && location.protocol !== 'file:',
+    onChange:() => renderCache.flashcardStats.clear()
+  }).catch(error => {
+    if(privateFlashcardAccount() === owner) privateFlashcardMessage = error.message;
+  });
+  return privateFlashcardReady;
+}
+function activePrivateFlashcards() {
+  return privateFlashcardScope === privateFlashcardAccount() ? privateFlashcards : null;
+}
+async function loadPrivateFlashcardSelection() {
+  const owner = privateFlashcardAccount();
+  await preparePrivateFlashcards();
+  const pack = activePrivateFlashcards();
+  if(!pack?.ready || privateFlashcardAccount() !== owner) return;
+  const lesson = state.schedule.find(item => item.id === ui.flashcardLesson);
+  try {
+    if(lesson) {
+      await pack.loadLesson(lesson.block,lesson.lessonOrder);
+      return;
+    }
+    if(ui.flashcardLesson) return;
+    const dueKeys = new Set(Object.values(state.flashcardProgress).filter(progress =>
+      progress.packageKey && progress.status !== 'Suspenso' &&
+      (progress.dueAt ? Date.parse(progress.dueAt) <= Date.now() : progress.nextReview <= studyDateKey())
+    ).map(progress => progress.packageKey));
+    for(const item of pack.metadata?.lessons || []) {
+      if(privateFlashcardAccount() !== owner) return;
+      if(dueKeys.has(item.key)) await pack.loadLesson(item.block,item.lessonOrder);
+    }
+  } catch(error) {
+    if(privateFlashcardAccount() === owner) privateFlashcardMessage = error.message;
+  }
+}
+function privateFlashcardRecords() {
+  const cards = activePrivateFlashcards()?.cards() || [];
+  if(!cards.length) return [];
+  const lessons = new Map(state.schedule.map(item => [`${item.block}:${item.lessonOrder}`,item]));
+  return cards.flatMap(card => {
+    const item = lessons.get(`${card.block}:${card.lessonOrder}`);
+    if(!item) return [];
+    return [{
+      ...card, scheduleId:item.id, area:item.area,
+      topic:item.topic, subject:item.topic, subarea:item.topic
+    }];
+  });
+}
 function flashcardAllRecords() {
-  const records = [...manualFlashcards(), ...(state.flashcardLibrary || [])];
+  const records = [...manualFlashcards(), ...(state.flashcardLibrary || []), ...privateFlashcardRecords()];
   const seen = new Set();
   return records.filter(card => {
     normalizeFlashcardRecord(card);
@@ -11336,7 +11430,7 @@ function renderFlashcardSchedulerSettings(all) {
 }
 function flashcardCollectionGroups(all=flashcardAllRecords()) {
   const groups=new Map();
-  flashcardActiveRecords(all).forEach(card=>{
+  flashcardActiveRecords(all).filter(card=>!card.staticPackage).forEach(card=>{
     const lesson=card.scheduleId?scheduleLessonById(card.scheduleId):null;
     const fallback=card.importDeck || card.subarea || card.subject || card.topic || 'Sem assunto';
     const key=lesson?`lesson:${lesson.id}`:`loose:${fallback}`;
@@ -11444,7 +11538,7 @@ function flashcardQualityIssues(card) {
   return issues;
 }
 function flashcardQualityReport(all=flashcardAllRecords()) {
-  const cards=flashcardActiveRecords(all);
+  const cards=flashcardActiveRecords(all).filter(card=>!card.staticPackage);
   const byFront=new Map();
   const issueCards=[];
   cards.forEach(card=>{
@@ -11639,6 +11733,39 @@ function renderFlashcards() {
   const restore=PersonalUI.preserveSearchFields(document,['fcBrowserSearch','flashcardOrganizerSearch','fcManageSearch']);
   try {return renderFlashcardsContent();} finally {restore();}
 }
+function renderPrivateFlashcardLibrary() {
+  const pack = activePrivateFlashcards();
+  if(!pack) return '';
+  const {cards,lessons} = pack.counts();
+  const options = cards ? state.schedule.filter(item=>pack.hasLesson(item.block,item.lessonOrder))
+    .map(item=>`<option value="${escapeAttr(item.id)}" ${ui.flashcardLesson===item.id?'selected':''}>${escapeHtml(flashcardLessonLabel(item))}</option>`).join('') : '';
+  return `<section class="card flashcard-private-library"><div><strong>Flashcards MedCof</strong><div class="muted">${cards?`${cards.toLocaleString('pt-BR')} cards em ${lessons} aulas`:'Importe o ZIP de flashcards do MedCof neste aparelho.'}</div></div><div class="flashcard-private-actions">
+    ${options?`<select class="select" id="privateFlashcardLesson" aria-label="Aula dos flashcards MedCof"><option value="">Escolher aula</option>${options}</select>`:''}
+    <button type="button" class="icon-btn" id="privateFlashcardImport" ${privateFlashcardImporting?'disabled':''}>Importar pacote privado</button>
+    <input class="hidden" id="privateFlashcardFile" type="file" accept=".zip,application/zip">
+    </div>${privateFlashcardMessage?`<p class="muted" role="status">${escapeHtml(privateFlashcardMessage)}</p>`:''}</section>`;
+}
+async function importPrivateFlashcards(event) {
+  const file = event.target.files?.[0];
+  const owner = privateFlashcardAccount();
+  const pack = activePrivateFlashcards();
+  if(!file || !pack?.ready || privateFlashcardImporting) return;
+  privateFlashcardImporting = true;
+  privateFlashcardMessage = 'Importando o pacote neste aparelho…';
+  renderFlashcards();
+  try {
+    await pack.importFile(file);
+    if(owner !== privateFlashcardAccount()) return;
+    requestPersistentStorage();
+    privateFlashcardMessage = 'Pacote importado. Escolha uma aula para estudar.';
+    await loadPrivateFlashcardSelection();
+  } catch(error) {
+    if(owner === privateFlashcardAccount()) privateFlashcardMessage = error.message;
+  } finally {
+    privateFlashcardImporting = false;
+    if(ui.tab === 'flashcards') renderFlashcards();
+  }
+}
 function renderFlashcardsContent() {
   // O overlay vive no body (fora de #flashcards), então não é substituído pelo
   // innerHTML abaixo: precisa ser removido explicitamente a cada render.
@@ -11650,7 +11777,7 @@ function renderFlashcardsContent() {
   if(!areas.includes(ui.flashcardArea)) ui.flashcardArea = 'Todas';
   const cards = flashcardStudyQueue(all);
   const today = localISODate(new Date());
-  const due = all.filter(card => isFlashcardDue(card, today)).length;
+  const due = all.filter(card => flashcardProgress(card).reviews > 0 && isFlashcardDue(card, today)).length;
   const reviewed = all.filter(card => flashcardProgress(card).reviews > 0).length;
   const mature = all.filter(card => flashcardProgress(card).interval >= 21).length;
   const reviewsToday = flashcardReviewsToday();
@@ -11699,11 +11826,11 @@ function renderFlashcardsContent() {
       : ui.flashcardView === 'settings'
         ? renderFlashcardSchedulerSettings(all)
       : ui.flashcardView === 'manage'
-        ? renderFlashcardManage(all)
+        ? renderFlashcardManage(all.filter(card=>!card.staticPackage))
         : studyContent;
   document.getElementById('flashcards').innerHTML = `<div class="card flashcard-command"><div class="flashcard-command-copy"><span class="flashcard-command-icon" aria-hidden="true">${iconSvg('flashcard',{weight:'duotone'})}</span><div><div class="eyebrow">Revisão inteligente</div><h1>Flashcards</h1><div class="muted">Entenda sua carga, organize os baralhos e revise no momento certo.</div></div></div><div class="flashcard-command-actions"><button class="icon-btn primary" id="newFlashcardBtn">${iconSvg('add',{weight:'bold'})}<span>Novo card</span></button><button class="icon-btn" id="flashcardUndoBtn">Desfazer</button><button class="icon-btn" id="flashcardBackupBtn">Backup</button><button class="icon-btn" id="ankiExportBtn">Exportar</button><button class="icon-btn" id="ankiImportBtn" title="Importar cards de um arquivo exportado do Anki (.tsv)">Importar</button><button class="icon-btn ${unlinkedCount?'warn':''}" id="flashcardOrganizerBtn" title="Vincular em lote os cards que ainda não pertencem a nenhuma aula">Cards sem aula${unlinkedCount?` (${unlinkedCount})`:''}</button></div></div>
   <nav class="flashcard-view-tabs" aria-label="Seções dos flashcards"><button class="${ui.flashcardView==='overview'?'active':''}" data-fc-view="overview">Visão geral</button><button class="${ui.flashcardView==='study'?'active':''}" data-fc-view="study">Estudar <span>${cards.length}</span></button><button class="${ui.flashcardView==='custom'?'active':''}" data-fc-view="custom">Personalizar</button><button class="${ui.flashcardView==='browser'?'active':''}" data-fc-view="browser">Navegar <span>${all.length}</span></button><button class="${ui.flashcardView==='settings'?'active':''}" data-fc-view="settings">Configurar</button><button class="${ui.flashcardView==='manage'?'active':''}" data-fc-view="manage">Gerenciar</button></nav>
-  <input class="hidden" id="ankiImportFile" type="file" accept=".tsv,.txt,.csv">${mainContent}${ui.flashcardOrganizerOpen ? renderFlashcardOrganizer() : ''}`;
+  <input class="hidden" id="ankiImportFile" type="file" accept=".tsv,.txt,.csv">${ui.flashcardFocusMode?'':renderPrivateFlashcardLibrary()}${mainContent}${ui.flashcardOrganizerOpen ? renderFlashcardOrganizer() : ''}`;
   bindFlashcardPrescriptionControls(document.getElementById('flashcards'),renderFlashcards,()=>renderFlashcards());
   document.querySelectorAll('[data-fc-recovery-start]').forEach(button=>button.addEventListener('click',()=>{
     const trail=flashcardRecoveryTrail(flashcardAllRecords());
@@ -12037,7 +12164,11 @@ function renderFlashcardsContent() {
   const subarea = document.getElementById('flashcardSubarea');
   if(subarea) subarea.onchange = e => { ui.flashcardSubarea=e.target.value; ui.flashcardDeck=''; ui.flashcardSubject=''; ui.flashcardIndex=0; ui.flashcardSessionDone=false; ui.revealedCards={}; renderFlashcards(); };
   const lessonFilter = document.getElementById('flashcardLesson');
-  if(lessonFilter) lessonFilter.onchange = e => { ui.flashcardLesson=e.target.value; ui.flashcardSubject=''; ui.flashcardIndex=0; ui.flashcardSessionDone=false; ui.revealedCards={}; renderFlashcards(); };
+  if(lessonFilter) lessonFilter.onchange = e => { ui.flashcardLesson=e.target.value; ui.flashcardSubject=''; ui.flashcardIndex=0; ui.flashcardSessionDone=false; ui.revealedCards={}; render(); };
+  document.getElementById('privateFlashcardLesson')?.addEventListener('change', event => openFlashcardsForSchedule(event.target.value));
+  document.getElementById('privateFlashcardImport')?.addEventListener('click', () => document.getElementById('privateFlashcardFile')?.click());
+  document.getElementById('privateFlashcardFile')?.addEventListener('change', importPrivateFlashcards);
+  document.querySelectorAll('.flashcard-memory-face .flashcard-package-content img').forEach(image => {image.loading='eager';});
   const organizerBtn = document.getElementById('flashcardOrganizerBtn');
   if(organizerBtn) organizerBtn.onclick = () => { ui.flashcardOrganizerOpen = !ui.flashcardOrganizerOpen; renderFlashcards(); };
   // Algum ancestral de #flashcards cria contexto de layout (transform/filter),
@@ -12152,10 +12283,10 @@ function renderFlashcardsContent() {
   document.querySelectorAll('[data-flashcard-lesson-deck]').forEach(button => button.onclick = e => {
     ui.flashcardLesson = e.currentTarget.dataset.flashcardLessonDeck;
     ui.flashcardSubject=''; ui.flashcardDeck=''; ui.flashcardIndex=0; ui.flashcardSessionDone=false; ui.revealedCards={};
-    renderFlashcards();
+    render();
   });
   document.getElementById('flashcardClearLesson')?.addEventListener('click', () => {
-    ui.flashcardLesson=''; ui.flashcardIndex=0; ui.flashcardSessionDone=false; ui.revealedCards={}; renderFlashcards();
+    ui.flashcardLesson=''; ui.flashcardIndex=0; ui.flashcardSessionDone=false; ui.revealedCards={}; render();
   });
   document.getElementById('flashcardReleaseAll')?.addEventListener('click', () => {
     const ids = flashcardAllRecords().filter(flashcardIsWaiting).map(card => card.id);
@@ -12376,10 +12507,12 @@ function renderFlashcardGroup(group) {
   return `<section class="flashcard-course-group"><div class="section-title"><h3>${escapeHtml(group.area)} · ${escapeHtml(group.subarea)}</h3><span class="badge today">Bloco ${escapeHtml(group.block || '-')} · ${group.cards.length}</span></div><div class="muted">${escapeHtml(group.topic)}</div><div class="flashcard-grid">${group.cards.map(renderFlashcard).join('')}</div></section>`;
 }
 function renderFlashcardFrontHtml(card) {
+  if(card.staticPackage) return `<div class="flashcard-package-content">${activePrivateFlashcards()?.sanitizeHtml(card.front) || ''}</div>`;
   if(card.cardType === 'cloze') return renderFlashcardMarkdown(card.front, {cloze:'hide'});
   return renderFlashcardMarkdown(card.front);
 }
 function renderFlashcardBackHtml(card) {
+  if(card.staticPackage) return `<div class="flashcard-package-content">${activePrivateFlashcards()?.sanitizeHtml(card.back) || ''}</div>`;
   if(card.cardType === 'cloze') {
     const revealed = renderFlashcardMarkdown(card.front, {cloze:'reveal'});
     const extra = String(card.back || '').trim();
@@ -12409,6 +12542,7 @@ function renderFlashcardStudy(card, queue=[]) {
   return `<div class="flashcard-stage"><div class="flashcard-study-card"><div class="flashcard-study-top"><span class="badge today">${escapeHtml(card.area)}</span><span class="badge wait">${escapeHtml(card.subarea)}</span><span class="badge today flashcard-focus-clock" id="flashcardFocusClock" data-auto-study-clock title="Clique para pausar ou retomar o cronômetro" data-auto-study-prefix="${ui.flashcardFocusPaused ? 'Pausado ·' : 'Estudando ·'}">Tempo pausado</span>${ui.flashcardFocusMode && ui.flashcardSpeedMode ? `<span class="badge wait" id="flashcardSpeedClock" data-speed-target="${FLASHCARD_SPEED_TARGET_SECONDS}">⚡ 0s</span>` : ''}<span class="sm2-pill">${ui.flashcardIndex + 1} de ${queue.length}</span><button class="tiny-btn flashcard-error-toggle ${qualityFlagged?'is-marked':''}" data-flashcard-error="${escapeAttr(card.id)}" type="button" aria-pressed="${qualityFlagged}" title="${qualityFlagged?'Remover marcação de alteração':'Marcar este card para alteração'}">A · ${qualityFlagged?'Alteração marcada':'Marcar alteração'}</button>${ui.flashcardFocusMode ? `<button class="tiny-btn flashcard-speed-toggle" id="flashcardSpeedToggle" type="button" aria-pressed="${ui.flashcardSpeedMode}">${ui.flashcardSpeedMode ? 'Sair do speed' : '⚡ Speed'}</button>` : ''}<button class="tiny-btn flashcard-focus-toggle" id="flashcardFocusToggle" type="button" aria-pressed="${ui.flashcardFocusMode}">${ui.flashcardFocusMode ? 'Sair do foco' : '⛶ Modo foco'}</button></div><div class="flashcard-memory-card ${revealed?'is-revealed':''}" data-toggle-flashcard="${escapeAttr(card.id)}" role="button" tabindex="0" aria-label="${revealed?'Mostrar frente':'Mostrar verso'}" aria-pressed="${Boolean(revealed)}"><div class="flashcard-memory-card-inner">${memoryFace}</div></div>${renderFlashcardInlineEditor(card)}${revealed ? `<div class="flashcard-rating-reveal">${renderFlashcardRating(card.id)}</div>` : ''}<div class="flashcard-session-nav"><button class="icon-btn" data-flashcard-move="-1" ${ui.flashcardIndex<=0?'disabled':''}>Anterior</button><button class="icon-btn" data-flashcard-move="1" ${ui.flashcardIndex>=queue.length-1?'disabled':''}>Próximo</button></div><details class="flashcard-stats-disclosure"><summary>Estatísticas do card</summary><div class="flashcard-meta"><span class="sm2-pill">Próxima: ${escapeHtml(progress.nextReview)}</span><span class="sm2-pill">${progress.reviews} revisões</span><span class="sm2-pill">${progress.lapses} lapsos</span><span class="sm2-pill">EF ${progress.ease.toFixed(2)}</span></div></details></div></div>`;
 }
 function renderFlashcardInlineEditor(card) {
+  if(card.staticPackage) return '';
   if(ui.editFlashcardId !== card.id) return `<div class="flashcard-edit-toggle"><button class="tiny-btn" data-edit-flashcard="${escapeAttr(card.id)}">Editar card</button></div>`;
   const sourceAttr = card.questionId ? `data-question-card="${escapeAttr(card.questionId)}"` : card.videoId ? `data-video-card="${escapeAttr(card.videoId)}"` : `data-library-card="${escapeAttr(card.id)}"`;
   const isCloze = card.cardType === 'cloze';
@@ -12431,7 +12565,7 @@ function renderFlashcardRating(id) {
 }
 function flashcardReviewSnapshot(card={}) {
   return {
-    front:String(card.front || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+    front:card.staticPackage ? 'Flashcard MedCof' : String(card.front || '').replace(/\s+/g, ' ').trim().slice(0, 180),
     scheduleId:card.scheduleId || '',
     area:card.area || 'Sem área',
     subarea:card.subarea || card.subject || card.topic || 'Sem assunto'
@@ -12459,7 +12593,7 @@ function reviewFlashcard(id, quality) {
   const reviewedAt = new Date().toISOString();
   const wasNew = n(current.reviews || current.repetitions || card.reps) === 0;
   const wasDue = isFlashcardDue({...card,...current});
-  const beforeCard = {...(mutableCard || card)};
+  const beforeCard = card.staticPackage ? null : {...(mutableCard || card)};
   state.flashcardReviewHistory = Array.isArray(state.flashcardReviewHistory) ? state.flashcardReviewHistory : [];
   state.flashcardReviewHistory.push({ cardId:id, previous: {...current}, reviewedAt });
   state.flashcardReviewHistory = state.flashcardReviewHistory.slice(-50);
@@ -12468,6 +12602,7 @@ function reviewFlashcard(id, quality) {
   state.flashcardProgress[id] = {
     ...current,
     ...fsrs,
+    ...(card.staticPackage ? {packageKey:card.packageKey} : {}),
     everGood: Boolean(current.everGood) || quality >= 3,
     status: isLeech ? 'Suspenso' : fsrs.status,
     reviews: fsrs.reps,
@@ -12481,7 +12616,7 @@ function reviewFlashcard(id, quality) {
   const cardUpdate = { ...fsrs, due:isLeech ? '2099-12-31' : fsrs.due, dueAt:isLeech ? '2099-12-31T23:59:59.000Z' : fsrs.dueAt, isSuspended:isLeech, contentVersion:Math.max(1,n(card.contentVersion)||1), rowVersion:Math.max(1,n(card.rowVersion)||1)+1 };
   Object.assign(card, cardUpdate);
   if(mutableCard) Object.assign(mutableCard, cardUpdate);
-  const reviewLog={id:newFlashcardId('review'),cardId:id,rating:quality,reviewedAt,sessionId:state.flashcardSystem.activeReviewSessionId,smartDeckId:ui.flashcardCustomActive?(ui.flashcardPrescriptionDeckByCard?.[id]||ui.flashcardCustomDeckId||''):'',wasDue,wasNew,legacy:false,before:beforeCard,after:{...card},cardSnapshot:flashcardReviewSnapshot(card),scheduledDays:fsrs.scheduledDays,scheduledMinutes:fsrs.scheduledDays<1?normalizeFlashcardSchedulerProfile(state.flashcardSystem.profile).relearningMinutes:0,difficultyAfter:fsrs.difficulty,stabilityAfter:fsrs.stability};
+  const reviewLog={id:newFlashcardId('review'),cardId:id,rating:quality,reviewedAt,sessionId:state.flashcardSystem.activeReviewSessionId,smartDeckId:ui.flashcardCustomActive?(ui.flashcardPrescriptionDeckByCard?.[id]||ui.flashcardCustomDeckId||''):'',wasDue,wasNew,legacy:false,before:beforeCard,after:card.staticPackage?null:{...card},cardSnapshot:flashcardReviewSnapshot(card),scheduledDays:fsrs.scheduledDays,scheduledMinutes:fsrs.scheduledDays<1?normalizeFlashcardSchedulerProfile(state.flashcardSystem.profile).relearningMinutes:0,difficultyAfter:fsrs.difficulty,stabilityAfter:fsrs.stability};
   state.flashcardSystem.reviewLogs.push(reviewLog);
   if(ui.flashcardCustomActive && ui.flashcardCustomSessionIds.includes(id)) ui.flashcardCustomCompleted=[...new Set([...ui.flashcardCustomCompleted,id])];
   state.flashcardSystem.undoStack.push({cardId:id,previousProgress:{...current},beforeCard,reviewId:reviewLog.id});
@@ -12563,7 +12698,7 @@ function moveFlashcardSession(delta, total) {
   renderFlashcards();
 }
 function setFlashcardSuspended(id, shouldSuspend) {
-  const card = mutableFlashcardRecord(id);
+  const card = mutableFlashcardRecord(id) || privateFlashcardRecords().find(item => item.id === id);
   if(!card) return false;
   const current = state.flashcardProgress[id] || {};
   const suspended = flashcardIsSuspended(card);
@@ -12600,7 +12735,7 @@ function setFlashcardSuspended(id, shouldSuspend) {
   return true;
 }
 function suspendFlashcard(id) {
-  const card = mutableFlashcardRecord(id);
+  const card = mutableFlashcardRecord(id) || privateFlashcardRecords().find(item => item.id === id);
   if(!card) return;
   setFlashcardSuspended(id, !flashcardIsSuspended(card));
   persist();
@@ -12650,7 +12785,7 @@ function downloadFlashcardTsv(text, filePrefix='soqueromed-anki') {
   URL.revokeObjectURL(a.href);
 }
 function exportAnkiTsv(selectedCards=null, filePrefix='soqueromed-anki') {
-  const cards = selectedCards===null ? filteredFlashcards(flashcardAllRecords()) : [...(selectedCards || [])];
+  const cards = (selectedCards===null ? filteredFlashcards(flashcardAllRecords()) : selectedCards).filter(card=>!card.staticPackage);
   if(!cards.length) { alert('Nenhum flashcard para exportar neste filtro.'); return; }
   downloadFlashcardTsv(flashcardExportText(cards),filePrefix);
 }
@@ -12780,12 +12915,16 @@ function deleteFlashcardsByIds(ids) {
   let removed = 0;
   const stamp = new Date().toISOString();
   const sweep = list => (Array.isArray(list) ? list : []).forEach(card => {
-    if(card && target.has(card.id) && !card.deletedAt) { card.deletedAt = stamp; card.rowVersion = n(card.rowVersion)+1; removed++; }
+    if(card && target.has(card.id) && !card.deletedAt) {
+      card.deletedAt = stamp;
+      card.rowVersion = n(card.rowVersion)+1;
+      if(state.flashcardProgress) delete state.flashcardProgress[card.id];
+      removed++;
+    }
   });
   sweep(state.flashcardLibrary);
   Object.values(state.questionFlashcards || {}).forEach(sweep);
   Object.values(state.videoFlashcards || {}).forEach(sweep);
-  target.forEach(id => { if(state.flashcardProgress) delete state.flashcardProgress[id]; });
   renderCache.manualCards = null;
   renderCache.flashcardStats.clear();
   return removed;
@@ -13417,6 +13556,15 @@ async function openQuestionsForSchedule(scheduleId,{review=false,maxQuestions,re
 function openFlashcardsForSchedule(scheduleId) {
   const item = state.schedule.find(row => row.id === scheduleId);
   if(!item) return;
+  if(ui.flashcardCustomActive) {
+    if(ui.flashcardStudySession) finalizeFlashcardStudySession({completed:false});
+    ui.flashcardCustomActive=false;
+    ui.flashcardCustomSessionIds=[];
+    ui.flashcardCustomCompleted=[];
+    ui.flashcardCustomDeckId='';
+    ui.flashcardPrescriptionDeckByCard={};
+    ui.flashcardSessionReportId='';
+  }
   // Antes isto era casamento de texto (área/assunto). Agora o recorte é o
   // vínculo real: só os cards com scheduleId desta aula.
   ui.flashcardLesson = item.id;
@@ -13426,10 +13574,38 @@ function openFlashcardsForSchedule(scheduleId) {
   ui.flashcardSubject = '';
   ui.flashcardDeck = '';
   ui.flashcardView = 'study';
-  ui.flashcardFilter = 'Todos';
+  ui.flashcardFilter = activePrivateFlashcards()?.hasLesson(item.block,item.lessonOrder) ? 'Aprendendo' : 'Todos';
   ui.flashcardIndex = 0;
+  ui.flashcardCurrentCardId = '';
+  ui.revealedCards = {};
   ui.flashcardSessionDone = false;
   navigateToTab('flashcards');
+}
+async function startPreviousLessonReview(item, minutes) {
+  const owner = privateFlashcardAccount();
+  const pack = activePrivateFlashcards();
+  try {
+    if(pack?.hasLesson(item.block,item.lessonOrder)) {
+      const cards = await pack.loadLesson(item.block,item.lessonOrder);
+      if(owner === privateFlashcardAccount()) {
+        const ids = new Set(cards.map(card => card.id));
+        const active = flashcardActiveRecords(flashcardsForSchedule(item.id)).filter(card => ids.has(card.id));
+        const due = active.filter(card => flashcardProgress(card).reviews && isFlashcardDue(card))
+          .slice(0,Math.max(0,n(state.flashcardSettings.reviewLimit)-flashcardDueReviewsToday()));
+        const newCards = active.filter(card => !flashcardProgress(card).reviews)
+          .slice(0,Math.max(0,n(state.flashcardSettings.newLimit)-flashcardNewToday()));
+        const limit = Math.max(1,Math.floor(minutes*60/Math.max(45,flashcardEstimatedSecondsPerReview())));
+        if(startFlashcardCustomSession([...due,...newCards].slice(0,limit),{kind:'previous',label:item.topic,plannedMinutes:minutes})) {
+          ui.flashcardLesson = item.id;
+          navigateToTab('flashcards');
+          return;
+        }
+      }
+    }
+  } catch(error) {
+    console.warn('Falha ao carregar os flashcards da revisão.',error);
+  }
+  if(owner === privateFlashcardAccount()) openQuestionsForSchedule(item.id,{review:true});
 }
 const QUESTION_SPECIALTY_GROUPS = [
   {
@@ -15832,6 +16008,8 @@ async function ensureViewAssets(tab) {
 }
 async function ensureViewData(tab) {
   await ensureViewAssets(tab);
+  if(tab === 'flashcards') await loadPrivateFlashcardSelection();
+  else await preparePrivateFlashcards();
   if(['questoes','simulados','analise','caderno-erros'].includes(tab)) await loadQuestionBank();
   if(['simulados','analise'].includes(tab)) await loadImportedSimulados();
   if(tab === 'materiais') await loadMaterialLibrary();
