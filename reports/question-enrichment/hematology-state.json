@@ -8060,7 +8060,67 @@
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-e41617422bc259da": {
+      "number": "1006k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-29T15:40:14.011Z",
+      "nextAttemptAt": "2026-12-06T15:40:14.011Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-50aefa9abeb093ba": {
+      "number": "1007k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-29T15:40:19.188Z",
+      "nextAttemptAt": "2026-12-06T15:40:19.188Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-f62deade2e6659a8": {
+      "number": "1008k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-29T15:40:24.457Z",
+      "nextAttemptAt": "2026-12-06T15:40:24.457Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-207d1409c664816e": {
+      "number": "1009k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-29T15:40:29.645Z",
+      "nextAttemptAt": "2026-12-06T15:40:29.645Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-06e74a219a452c3c": {
+      "number": "1010k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-29T15:40:34.873Z",
+      "nextAttemptAt": "2026-12-06T15:40:34.873Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-61debeca3f840a2b": {
+      "number": "1011k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-29T15:40:40.057Z",
+      "nextAttemptAt": "2026-12-06T15:40:40.057Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-11-28T23:44:32.641Z"
+  "updatedAt": "2026-11-29T15:40:40.057Z"
 }
