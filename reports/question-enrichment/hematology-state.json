@@ -3674,9 +3674,9 @@
     "anki-hematologia-gamopatias-monoclonais-0937303d34db1553": {
       "number": "1055j",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-15T22:55:16.688Z",
-      "nextAttemptAt": "2026-11-29T22:55:16.688Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-11-30T19:25:55.519Z",
+      "nextAttemptAt": "2026-12-21T19:25:55.519Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8120,7 +8120,57 @@
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-100783748a70fb6a": {
+      "number": "1012k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-30T19:26:00.807Z",
+      "nextAttemptAt": "2026-12-07T19:26:00.807Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-55ecdf07b9f51130": {
+      "number": "1013k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-30T19:26:06.085Z",
+      "nextAttemptAt": "2026-12-07T19:26:06.085Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-eef4d60b01b607fe": {
+      "number": "1014k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-30T19:26:11.377Z",
+      "nextAttemptAt": "2026-12-07T19:26:11.377Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-01aca9ffb18f6a8b": {
+      "number": "1015k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-30T19:26:16.644Z",
+      "nextAttemptAt": "2026-12-07T19:26:16.644Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-4f79b022b37dfaa2": {
+      "number": "1016k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-11-30T19:26:21.912Z",
+      "nextAttemptAt": "2026-12-07T19:26:21.912Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-11-29T15:40:40.057Z"
+  "updatedAt": "2026-11-30T19:26:21.912Z"
 }
