@@ -19,7 +19,7 @@ test('pauta mantém os minutos originais de prática quando o vídeo é concluí
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-11-30';
+  const date='2026-12-07';
   const [{item,slot}] = ctx.plannedStudyEntries(date);
   assert.equal(ctx.dailyStudyAction(date).type,'video');
   ctx.__getState().videoPlayer.watched[slot.videoId]=true;

@@ -116,10 +116,10 @@ const INITIAL_ROUTE = PlannerUX?.parseRoute(window.location.hash) || {tab:''};
 const LESSON_MIN_QUESTIONS = 10;
 const LESSON_MIN_FLASHCARDS = 10;
 const DAILY_STUDY_MINUTE_OPTIONS = [10, 25, 45, 90, 120];
-const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2'];
-const STUDY_PLAN_VERSION = 'block12-duration-2026-11-29-v3';
+const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3'];
+const STUDY_PLAN_VERSION = 'block12-duration-2026-12-07-v4';
 const STUDY_PLAN_START_BLOCK = 12;
-const STUDY_PLAN_START_DATE = '2026-11-30';
+const STUDY_PLAN_START_DATE = '2026-12-07';
 const STUDY_PLAN_DAILY_MINUTES = 120;
 const STUDY_PLAN_CONTENT_MINUTES = 90;
 const STUDY_PLAN_PRACTICE_MINUTES = 20;
@@ -684,33 +684,14 @@ function studyPlanVideoCheckpoint(videoId) {
 function studyPlanPartWatched(part) {
   return part.alternatives.some(video => state.videoPlayer?.watched?.[video.id]);
 }
-function hasStudyPlanActivityToday(items,date) {
-  const ids = new Set();
-  for(const item of items) {
-    const slots = (item.studySlots || []).filter(slot=>slot.date===date);
-    if(!slots.length) continue;
-    ids.add(item.id);
-    const parts = studyPlanParts(item);
-    const reading=state.materials?.[STUDY_PLAN_READINGS[`${item.block}:${item.lessonOrder}`]];
-    if(reading?.completed && studyDateKey(reading.completedAt || reading.completedUpdatedAt)===date) return true;
-    if(slots.some(slot=>{
-      if(!slot.videoId) return false;
-      const part=parts.find(entry=>entry.video.id===slot.videoId);
-      const player=state.videoPlayer || {};
-      const progressAt=Math.max(timestampOf(player.resumeUpdatedAt?.[slot.videoId]),timestampOf(player.progress?.[slot.videoId]?.updatedAt));
-      return (studyPlanVideoCheckpoint(slot.videoId)>slot.start && progressAt && studyDateKey(progressAt)===date)
-        || (part && part.alternatives.some(video=>player.watched?.[video.id] && studyDateKey(player.watchedAt?.[video.id] || player.watchedUpdatedAt?.[video.id])===date));
-    })) return true;
-  }
-  return (state.studySessions || []).some(session=>session.date===date && ids.has(session.scheduleId) && n(session.seconds)>0)
-    || Object.values(state.questionProgress || {}).some(result=>result.answeredAt && ids.has(result.scheduleId) && studyDateKey(result.answeredAt)===date)
-    || (state.flashcardSystem?.reviewLogs || []).some(review=>ids.has(review.scheduleId) && studyDateKey(review.reviewedAt)===date);
+function byOfficialLessonOrder(a,b) {
+  return n(a.block)-n(b.block) || n(a.lessonOrder)-n(b.lessonOrder) || n(a.row)-n(b.row);
 }
-function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
+function ensureDurationStudyPlan() {
   if(videoCatalogLoadState !== 'ready' || !officialSchedule.length || !state.schedule?.length) return false;
   if(!videoCatalog.some(lesson => lesson.videos.some(video => n(video.durationSeconds)>0))) return false;
   const ordered = state.schedule.filter(item => n(item.block) >= STUDY_PLAN_START_BLOCK)
-    .sort((a,b)=>n(a.block)-n(b.block) || n(a.lessonOrder)-n(b.lessonOrder) || n(a.row)-n(b.row));
+    .sort(byOfficialLessonOrder);
   if(!ordered.length) return false;
   const plannedCount = ordered.filter(item => item.studySlots?.length && item.studySlots[0].date===item.date).length;
   const reviewDates = state.reschedule?.previousReviewDates;
@@ -718,10 +699,7 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
   if(state.schedulePlanVersion === STUDY_PLAN_VERSION && state.reschedule?.version===STUDY_PLAN_VERSION
     && plannedCount===state.reschedule.plannedLessons && ordered.length===state.reschedule.eligibleLessons && reviewsAligned) return false;
 
-  const legacy = STUDY_PLAN_LEGACY_VERSIONS.includes(state.schedulePlanVersion) || STUDY_PLAN_LEGACY_VERSIONS.includes(state.reschedule?.version);
-  const migrationDay = referenceDate>STUDY_PLAN_START_DATE ? referenceDate : STUDY_PLAN_START_DATE;
-  const preserveToday = legacy && migrationDay===referenceDate && hasStudyPlanActivityToday(ordered,migrationDay);
-  const effectiveFrom = nextStudyPlanDate(preserveToday ? addDays(migrationDay,1) : migrationDay);
+  const effectiveFrom = nextStudyPlanDate(STUDY_PLAN_START_DATE);
   const previousReviewDates = {};
   const previousReviews = previousBlockReviewSchedule();
   let reviewDate = effectiveFrom;
@@ -742,21 +720,19 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
     const contentDone = read || (parts.length && parts.every(part=>studyPlanPartWatched(part)
       || (n(part.video.durationSeconds)>0 && studyPlanVideoCheckpoint(part.video.id)>=n(part.video.durationSeconds))));
     const lessonDone = contentDone && completedQuestions(item)>=LESSON_MIN_QUESTIONS && completedFlashcards(item)>=LESSON_MIN_FLASHCARDS;
-    const preserved = legacy ? (item.studySlots || []).flatMap(slot=>{
+    const preserved = (item.studySlots || []).flatMap(slot=>{
+      if(slot.date>=effectiveFrom) return [];
       if(lessonDone) return [slot];
-      if(preserveToday && slot.date===migrationDay) return [slot];
-      if(slot.date>=migrationDay) return [];
-      if(!slot.videoId) return (slot.practice ? lessonDone : read) ? [slot] : [];
+      if(!slot.videoId) return !slot.practice && read ? [slot] : [];
       const part = parts.find(entry=>entry.video.id===slot.videoId);
       if(part && studyPlanPartWatched(part)) return [slot];
       // Guarda o trecho já percorrido na data anterior, sem duplicar os minutos pendentes.
       const end = Math.min(slot.end,Math.floor(studyPlanVideoCheckpoint(slot.videoId)));
       return end>slot.start ? [{...slot,end,minutes:Math.ceil((end-slot.start)/60)}] : [];
-    }) : [];
+    });
     preservedByLesson.set(item.id,preserved);
     if(lessonDone) return false;
     if(contentDone) {
-      if(preserved.some(slot=>slot.date===migrationDay)) return false;
       partsByLesson.set(item.id,[{practice:true}]);
       return true;
     }
@@ -782,11 +758,15 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
     const mostRecent = preserved.at(-1)?.date || '';
     if(mostRecent>lastPreservedDate) lastPreservedDate=mostRecent;
     item.originalDate ||= item.date;
+    const dateChanged = item.date !== slots[0].date;
     item.studySlots = slots;
     item.date = slots[0].date;
     item.day = weekdayName(item.date);
     item.catchUp = false;
-    item.week = `Missão.${1+Math.floor((Date.parse(item.date)-Date.parse(STUDY_PLAN_START_DATE))/(7*86400000))}`;
+    if(dateChanged || item.date>=effectiveFrom) {
+      const week = 1+Math.floor((Date.parse(item.date)-Date.parse(effectiveFrom))/(7*86400000));
+      item.week = week>0 ? `Missão.${week}` : 'Histórico';
+    }
   });
   state.reschedule = {
     version:STUDY_PLAN_VERSION,
@@ -807,7 +787,7 @@ function ensureDurationStudyPlan(referenceDate=studyDateKey()) {
   };
   state.schedulePlanVersion = STUDY_PLAN_VERSION;
   state.dashboardSettings ||= {};
-  if(!legacy) state.dashboardSettings.studyMinutes = STUDY_PLAN_DAILY_MINUTES;
+  state.dashboardSettings.studyMinutes = STUDY_PLAN_DAILY_MINUTES;
   return true;
 }
 // Passe completo de normalização do estado. É caro: com o cronograma e o banco
@@ -1305,10 +1285,12 @@ function flashcardStatsForSchedule(scheduleId) {
   if(renderCache.flashcardStats.has(scheduleId)) return renderCache.flashcardStats.get(scheduleId);
   const cards = flashcardAllRecords().filter(card => card.scheduleId === scheduleId);
   const lesson = state.schedule.find(item => item.id === scheduleId);
-  const entry = activePrivateFlashcards()?.metadata?.lessons.find(item => item.block === n(lesson?.block) && item.lessonOrder === n(lesson?.lessonOrder));
+  const block = n(lesson?.block), order = n(lesson?.lessonOrder);
+  const entry = activePrivateFlashcards()?.metadata?.lessons.find(item => item.block === block && item.lessonOrder === order);
+  const packageKey = block && order ? `${String(block).padStart(2,'0')}-${String(order).padStart(2,'0')}` : '';
   const editable = cards.filter(card => !card.staticPackage);
   const reviews = editable.reduce((sum, card) => sum + n(state.flashcardProgress[card.id]?.reviews), 0)
-    + (entry ? Object.values(state.flashcardProgress).reduce((sum, progress) => sum + (progress?.packageKey === entry.key ? n(progress.reviews) : 0), 0) : 0);
+    + (packageKey ? Object.values(state.flashcardProgress).reduce((sum, progress) => sum + (progress?.packageKey === packageKey ? n(progress.reviews) : 0), 0) : 0);
   const stats = { cards: editable.length + (entry?.cardCount || 0), reviews };
   renderCache.flashcardStats.set(scheduleId, stats);
   return stats;
@@ -4435,23 +4417,26 @@ function filteredSchedule() {
     const okBlock = ui.scheduleBlock==='Todos' || (ui.scheduleBlock==='Atual' ? ui.scheduleDay || String(x.block)===currentBlock : String(x.block)===String(ui.scheduleBlock));
     const okDay = !ui.scheduleDay || scheduleIncludesDate(x,ui.scheduleDay);
     return okText && okArea && okStatus && okPriority && okStar && okBlock && okDay;
-  }).sort(byDate);
+  }).sort(ui.scheduleDay ? byOfficialLessonOrder : byDate);
 }
 function metric(label,value,foot='') { return `<div class="card metric-card"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-foot">${foot}</div></div>`; }
 function progress(label,value,foot='') { return `<div class="kpi-row"><div><strong>${label}</strong><div class="muted">${foot}</div></div><div>${pct(value)}</div></div><div class="progress"><span style="width:${pct(value)}"></span></div>`; }
 function scheduleBlocks() { return [...new Set(state.schedule.map(x => x.block).filter(x => x !== undefined && x !== null).map(String))].sort((a,b)=>n(a)-n(b)); }
 function scheduleIncludesDate(item,date) {
+  if(state.reschedule?.version===STUDY_PLAN_VERSION && n(item.block)>=STUDY_PLAN_START_BLOCK && date>=state.reschedule.effectiveFrom) {
+    return Boolean(item.studySlots?.some(slot=>slot.date===date));
+  }
   return item.date === date || (item.studySlots || []).some(slot => slot.date === date);
 }
 function scheduledLessonsOn(date) {
-  return state.schedule.filter(item => scheduleIncludesDate(item,date)).sort(byDate);
+  return state.schedule.filter(item => scheduleIncludesDate(item,date)).sort(byOfficialLessonOrder);
 }
 function plannedStudyEntries(date) {
   return scheduledLessonsOn(date).flatMap(item => (item.studySlots||[]).filter(slot => slot.date===date).map(slot => ({item,slot})));
 }
 function previousBlockReviewSchedule() {
   const topics = state.schedule.filter(item=>n(item.block)>0 && n(item.block)<STUDY_PLAN_START_BLOCK)
-    .sort((a,b)=>n(a.block)-n(b.block) || n(a.lessonOrder)-n(b.lessonOrder) || n(a.row)-n(b.row));
+    .sort(byOfficialLessonOrder);
   const contentByDate = new Map();
   for(const item of state.schedule) {
     for(const slot of item.studySlots || []) {
