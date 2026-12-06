@@ -2889,7 +2889,7 @@ body.dark .tab.active .tab-icon{background:#172331}
 @media(min-width:1200px){
   #painel.view.active{gap:16px}
   #painel .dashboard-desktop-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:stretch}
-  #painel .dashboard-desktop-grid>.study-plan-day{grid-column:1/-1;grid-row:1}
+  #painel .dashboard-desktop-grid>:is(.study-plan-day,.dashboard-study-plan-stack){grid-column:1/-1;grid-row:1}
   #painel .dashboard-desktop-grid>.continue-study-card{grid-column:1/7;grid-row:2;min-height:214px}
   #painel .dashboard-desktop-grid>.dashboard-tasks-card{grid-column:span 4;min-height:214px}
   #painel .dashboard-desktop-grid>.dashboard-today-focus{grid-column:span 3;min-height:214px}
@@ -2933,7 +2933,7 @@ body.dark .tab.active .tab-icon{background:#172331}
 }
 @media(min-width:768px) and (max-width:1199px){
   #painel .dashboard-desktop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  #painel .dashboard-desktop-grid>.study-plan-day{grid-column:1/-1;grid-row:1}
+  #painel .dashboard-desktop-grid>:is(.study-plan-day,.dashboard-study-plan-stack){grid-column:1/-1;grid-row:1}
   #painel .dashboard-desktop-grid>.continue-study-card{grid-column:1;grid-row:2}
   #painel .dashboard-desktop-grid>.dashboard-gamification-popover{grid-column:2;grid-row:2;min-height:0}
   #painel .dashboard-gamification-popover>summary,#painel .dashboard-gamification-popover>summary>.gamification-card{height:100%}
@@ -3467,6 +3467,7 @@ body.dark .video-command-center .video-tabs,body.dark .video-command-center .vid
 @media(max-width:1100px){.note-writing{grid-template-columns:1fr}.note-writing textarea{min-height:40vh}.note-writing article{min-height:160px}}@media(max-width:700px){.notebook{padding:15px}.notebook-grid{grid-template-columns:1fr;gap:14px}.note-explorer{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}.note-folders{display:flex;overflow:auto}.note-folder{white-space:nowrap;width:auto;flex-shrink:0}.note-files{max-height:170px;overflow:auto}.command-palette{padding:16px}#commandResults small{display:none}.header-actions{gap:5px}}
 .quick-notes-panel{position:fixed;z-index:2400;right:18px;top:calc(var(--app-header-height,76px) + 12px);bottom:18px;width:min(480px,calc(100vw - 36px));display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 18px 70px #102c4150;overflow:auto}.quick-notes-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.quick-notes-head h2{margin:5px 0 0;font-size:21px}.quick-notes-navigation{display:flex;align-items:flex-end;gap:10px}.quick-notes-navigation label{display:grid;gap:6px;flex:1;min-width:0;font-size:12px;color:var(--muted)}.quick-notes-navigation select{width:100%;min-width:0}.quick-notes-navigation button{white-space:nowrap}.quick-notes-panel>.input{width:100%;font-weight:700}.quick-notes-panel .note-tools{margin:0;gap:6px}.quick-notes-panel textarea{width:100%;flex:1;min-height:160px;resize:vertical;padding:16px;line-height:1.8;font-family:inherit}.quick-notes-footer{display:grid;gap:12px}.quick-notes-footer small{font-size:12px;color:var(--muted)}.quick-notes-footer button{justify-self:start}.command-palette{z-index:2500}@media(max-width:600px){.quick-notes-panel{right:8px;left:8px;width:auto;top:calc(var(--app-header-height,64px) + 6px);bottom:8px;padding:16px;max-height:calc(100dvh - var(--app-header-height,64px) - 14px)}}
 .study-plan-day { grid-column: 1 / -1; }
+.dashboard-study-plan-stack { display:grid; gap:14px; grid-column:1/-1; min-width:0; }
 .study-plan-day ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .study-plan-day li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
 .study-plan-day li small { display: block; margin-top: 3px; color: var(--muted); }

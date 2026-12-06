@@ -183,8 +183,7 @@ ensureDailyTasks();
 ensureSimTopics();
 ensureFeynman();
 ensureQuestionProgress();
-const DEFAULT_SCHEDULE_WEEK_ANCHOR = state.reschedule?.restartDate > studyDateKey() ? state.reschedule.restartDate : studyDateKey();
-let ui = { tab: INITIAL_ROUTE.tab || INITIAL_PARAMS.get('tab') || sessionStorage.getItem(UI_TAB_KEY) || 'painel', search: '', area: 'Todas', status: 'Todos', priority: 'Todas', scheduleBlock: 'Atual', scheduleBlockPinned: false, scheduleBlockScrollLeft: 0, scheduleSelectedId:'', scheduleDay: '', scheduleWeekAnchor: DEFAULT_SCHEDULE_WEEK_ANCHOR, refDate: studyDateKey(), analysisDate: studyDateKey(), weeklyMetric:'hours', weeklyWeekOffset:0, areaChartMetric:'hours', areaChartWeekOffset:0, qBrowseMode:'block', qSpecialty:'Todas', qBlock: 'Todos', qSource: 'Todas', qTopic: 'Todos', qStatus: 'Não respondidas', qSearch: '', qIndex: 0, qQuestionId: INITIAL_ROUTE.questionId || '', qRouteRestorePending: Boolean(INITIAL_ROUTE.questionId), qFocusTarget: 0, qFocusQuestionIds: [], justAnsweredId: '', highlightColor: 'yellow', suppressAnswerClick: false, highlightGestureUntil: 0, draftAnswers: {}, keyboardConfirmQuestion: '', keyboardConfirmUntil: 0, questionTimerOpen: false, materialBlock: 'Todos', materialScheduleId: '', materialSearch: '', materialDocId: '', materialEditMode:false, materialFocusMode:false, materialEditScope:'full', materialSectionIndex:0, materialHighlightColor:'yellow', materialsSection:'apostila', materialSpecialty:'Todos', materialGlobalSearch:'', cadernoSearch: '', cadernoArea: 'Todas', cadernoEditId: '', cadernoSessionIds: [], cadernoSessionIndex: 0, cadernoSessionAnswer: '', cadernoSessionConfidence: 0, cadernoSessionRevealed: false, flashcardView: 'overview', flashcardFilter: 'Aprendendo', flashcardArea: 'Todas', flashcardSubarea: 'Todas', flashcardDeck: '', flashcardIndex: 0, flashcardSessionDone: false, flashcardShowLibrary: false, flashcardNewCardType: 'basic', flashcardFocusMode: false, flashcardFocusPaused: false, flashcardSpeedMode: false, flashcardCardStartedAt: 0, flashcardSpeedCardId: '', revealedCards: {}, activeSimRunId: INITIAL_ROUTE.attemptId || '', simulationLibraryOpen: !INITIAL_ROUTE.attemptId, personalTaskDate: studyDateKey(), personalTaskFilter:'all', personalTaskEditorMode:null, personalTaskEditorTrigger:'', videoSpecialty:'Todas', videoLessonId:'', videoSourceId:INITIAL_ROUTE.videoId || '', prescriptionTab:'prescricao', prescriptionCaseId:'', prescriptionScreen:'home', prescriptionReviewOpen:false, prescriptionPen:'pen', videoFocusMode: localStorage.getItem(VIDEO_FOCUS_KEY) === '1', videoSourceMode: INITIAL_PARAMS.get('videoSource') || localStorage.getItem(VIDEO_SOURCE_KEY) || 'auto', videoPlaybackRate: Number(localStorage.getItem(VIDEO_RATE_KEY)) || 1 };
+let ui = { tab: INITIAL_ROUTE.tab || INITIAL_PARAMS.get('tab') || sessionStorage.getItem(UI_TAB_KEY) || 'painel', search: '', area: 'Todas', status: 'Todos', priority: 'Todas', scheduleBlock: 'Atual', scheduleBlockPinned: false, scheduleBlockScrollLeft: 0, scheduleSelectedId:'', scheduleDay: '', scheduleWeekAnchor: '', refDate: studyDateKey(), analysisDate: studyDateKey(), weeklyMetric:'hours', weeklyWeekOffset:0, areaChartMetric:'hours', areaChartWeekOffset:0, qBrowseMode:'block', qSpecialty:'Todas', qBlock: 'Todos', qSource: 'Todas', qTopic: 'Todos', qStatus: 'Não respondidas', qSearch: '', qIndex: 0, qQuestionId: INITIAL_ROUTE.questionId || '', qRouteRestorePending: Boolean(INITIAL_ROUTE.questionId), qFocusTarget: 0, qFocusQuestionIds: [], justAnsweredId: '', highlightColor: 'yellow', suppressAnswerClick: false, highlightGestureUntil: 0, draftAnswers: {}, keyboardConfirmQuestion: '', keyboardConfirmUntil: 0, questionTimerOpen: false, materialBlock: 'Todos', materialScheduleId: '', materialSearch: '', materialDocId: '', materialEditMode:false, materialFocusMode:false, materialEditScope:'full', materialSectionIndex:0, materialHighlightColor:'yellow', materialsSection:'apostila', materialSpecialty:'Todos', materialGlobalSearch:'', cadernoSearch: '', cadernoArea: 'Todas', cadernoEditId: '', cadernoSessionIds: [], cadernoSessionIndex: 0, cadernoSessionAnswer: '', cadernoSessionConfidence: 0, cadernoSessionRevealed: false, flashcardView: 'overview', flashcardFilter: 'Aprendendo', flashcardArea: 'Todas', flashcardSubarea: 'Todas', flashcardDeck: '', flashcardIndex: 0, flashcardSessionDone: false, flashcardShowLibrary: false, flashcardNewCardType: 'basic', flashcardFocusMode: false, flashcardFocusPaused: false, flashcardSpeedMode: false, flashcardCardStartedAt: 0, flashcardSpeedCardId: '', revealedCards: {}, activeSimRunId: INITIAL_ROUTE.attemptId || '', simulationLibraryOpen: !INITIAL_ROUTE.attemptId, personalTaskDate: studyDateKey(), personalTaskFilter:'all', personalTaskEditorMode:null, personalTaskEditorTrigger:'', videoSpecialty:'Todas', videoLessonId:'', videoSourceId:INITIAL_ROUTE.videoId || '', prescriptionTab:'prescricao', prescriptionCaseId:'', prescriptionScreen:'home', prescriptionReviewOpen:false, prescriptionPen:'pen', videoFocusMode: localStorage.getItem(VIDEO_FOCUS_KEY) === '1', videoSourceMode: INITIAL_PARAMS.get('videoSource') || localStorage.getItem(VIDEO_SOURCE_KEY) || 'auto', videoPlaybackRate: Number(localStorage.getItem(VIDEO_RATE_KEY)) || 1 };
 ui.legacyImportPreview = null;
 ui.scheduleBlockFocusPending ||= ui.scheduleBlock||'Atual';
 ui.scheduleWeekScrollLeft = n(ui.scheduleWeekScrollLeft);
@@ -4548,6 +4547,16 @@ function renderStudyPlanDay(date,items=scheduledLessonsOn(date),dashboard=false)
   const breakdown = [content&&`${content} min de conteúdo`,entries.length&&`${practice} min de questões e flashcards${previousMinutes?' da aula':''}`,previousMinutes&&`${previousMinutes} min de revisão dos blocos anteriores`].filter(Boolean).join(' · ');
   return `<section class="card study-plan-day"><div class="section-title"><div><h3>Estudo de ${fmtDate(date)}</h3><span class="muted">${breakdown}</span></div></div>${budget}<ul>${rows.join('')}${reviewRow}</ul>${resume}</section>`;
 }
+function upcomingStudyPlanDate(date) {
+  const plan=state.reschedule;
+  return plan?.version===STUDY_PLAN_VERSION && date<plan.effectiveFrom ? plan.effectiveFrom : '';
+}
+function renderDashboardStudyPlan(date) {
+  const daily=renderStudyPlanDay(date,scheduledLessonsOn(date),true);
+  const upcoming=date===studyDateKey() ? upcomingStudyPlanDate(date) : '';
+  if(!upcoming) return daily;
+  return `<div class="dashboard-study-plan-stack">${renderStudyPlanDay(upcoming)}${daily}</div>`;
+}
 function currentScheduleBlock() {
   const asOf = studyDateKey();
   const mainSchedule = state.schedule.filter(item => !item.catchUp);
@@ -4613,10 +4622,13 @@ function renderBlockStrip() {
     return `<button class="block-chip ${active?'active':''} ${status} ${weekCurrent?'week-current':''}" type="button" title="${escapeAttr(weekCurrent?'Bloco atual':blockStatusTitle(status))}" data-schedule-block="${escapeAttr(block)}" aria-label="Bloco ${escapeAttr(block)} — ${escapeAttr(weekCurrent?'atual':blockStatusTitle(status).toLowerCase())}" aria-pressed="${active}"><span>${escapeHtml(block)}</span>${weekCurrent?'<small>Atual</small>':''}</button>`;
   }).join('')}</div>`;
 }
+function scheduleWeekAnchor() {
+  const today=studyDateKey();
+  return ui.scheduleWeekAnchor || upcomingStudyPlanDate(today) || today;
+}
 function renderScheduleDayPicker() {
   const today=studyDateKey();
-  const anchor=ui.scheduleWeekAnchor || today;
-  const days=currentWeekDates(anchor);
+  const days=currentWeekDates(scheduleWeekAnchor());
   const labels=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
   const countForDay=day => state.schedule.filter(item => {
     const inBlock=ui.scheduleBlock==='Todos' || ui.scheduleBlock==='Atual' || String(item.block)===String(ui.scheduleBlock);
@@ -6126,7 +6138,7 @@ function renderPainel() {
   document.getElementById('painel').innerHTML = `
     <div class="dashboard-global-head"><div class="dashboard-greeting"><h1>${escapeHtml(greetingMessage())}</h1></div><label class="dashboard-date-control"><span class="sr-only">Data do painel</span><div class="dashboard-date-input-row"><button class="tiny-btn" id="dashboardDatePrev" type="button" aria-label="Dia anterior">‹</button><input class="input" id="dashboardDate" inputmode="numeric" placeholder="dd/mm/aaaa"><button class="tiny-btn" id="dashboardDateNext" type="button" aria-label="Dia seguinte">›</button><button class="tiny-btn primary" id="dashboardDateToday" type="button">Hoje</button></div></label><div class="dashboard-head-tools">${renderCountdown()}</div></div>
     <div class="dashboard-desktop-grid">
-      ${renderStudyPlanDay(ui.refDate,scheduledLessonsOn(ui.refDate),true)}
+      ${renderDashboardStudyPlan(ui.refDate)}
       ${renderPreviousBlockReviewCalendar()}
       ${renderDashboardPendingBoard(studyDateKey())}
       ${renderContinueStudying()}
@@ -6337,7 +6349,7 @@ function renderCronogramaContent(resultsOnly=false) {
     render();
   });
   document.querySelectorAll('[data-schedule-week]').forEach(button => button.onclick = e => {
-    ui.scheduleWeekAnchor=PlannerUX.addDays(ui.scheduleWeekAnchor || studyDateKey(),n(e.currentTarget.dataset.scheduleWeek));
+    ui.scheduleWeekAnchor=PlannerUX.addDays(scheduleWeekAnchor(),n(e.currentTarget.dataset.scheduleWeek));
     ui.scheduleDay='';
     ui.scheduleWeekScrollLeft=0;
     ui.scheduleWeekFocusPending='Todos';

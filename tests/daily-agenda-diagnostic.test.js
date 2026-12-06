@@ -34,6 +34,26 @@ test('pauta mantém os minutos originais de prática quando o vídeo é concluí
   assert.equal(item.topic,'Medidas de Associação');
 });
 
+test('no domingo Hoje antecipa a retomada e a Trilha abre na semana de início', () => {
+  const ctx = loadPlannerSandbox();
+  ctx.__setOfficialSchedule(require('../official_schedule.json').items);
+  ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
+  ctx.normalizeSyncedPlannerState();
+  const sunday='2026-12-06';
+  const monday='2026-12-07';
+  ctx.studyDateKey=()=>sunday;
+  const dashboard=ctx.renderDashboardStudyPlan(sunday);
+  assert.match(dashboard,/Estudo de 07\/12\/2026/);
+  assert.match(dashboard,/Medidas de Associação/);
+  assert.match(dashboard,/data-study-budget-date="2026-12-06"/);
+  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-07"/);
+  assert.doesNotMatch(ctx.renderDashboardStudyPlan('2026-12-05'),/Medidas de Associação/);
+  assert.equal(ctx.scheduleWeekAnchor(),monday);
+  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-07"/);
+  ctx.__getUi().scheduleWeekAnchor=sunday;
+  assert.equal(ctx.scheduleWeekAnchor(),sunday);
+});
+
 test('diagnóstico exclui itens respondidos ou repetidos e cobre Saúde Mental e Saúde Coletiva', () => {
   const ctx = loadPlannerSandbox();
   const question = (id,area,stem) => ({id,area,stem,source:'Banco de teste',options:{A:'A1',B:'B1'},answer:'A',comment:'Comentário suficiente para o diagnóstico com correção.'});
