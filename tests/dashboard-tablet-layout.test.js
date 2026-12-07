@@ -13,7 +13,7 @@ test('a pauta de hoje e a trilha do cabeçalho usam a mesma ação e o mesmo or�
   assert.match(planner, /class="daily-budget"/);
   assert.match(planner, /id="dailyRandomChoice"[^>]*type="button"/);
   assert.match(planner, /renderDailyStudyBudget\(date,\{compact:true\}\)/);
-  assert.match(css, /#painel \.dashboard-desktop-grid>\.study-plan-day\{grid-column:1\/-1;grid-row:1\}/);
+  assert.match(css, /#painel \.dashboard-desktop-grid>:is\(\.study-plan-day,\.dashboard-study-plan-stack\)\{grid-column:1\/-1;grid-row:1\}/);
 });
 
 test('gamificação ocupa o espaço ao lado de continuar estudando no tablet', () => {

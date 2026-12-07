@@ -203,3 +203,44 @@ test('a retomada mantém a ordem quando uma parte de Dor Pélvica já consta com
   assert.equal(lessons[6].studySlots[0].date,'2026-12-11');
   assert.equal(state.reschedule.plannedFinishDate,'2027-05-21');
 });
+
+test('a Trilha usa a próxima data e mantém as datas anteriores de estudo no histórico',()=>{
+  const {ctx,state}=plannerWithLegacyDay();
+  ctx.ensureDurationStudyPlan();
+  const [first,,,,peri,taqui,bradi]=state.schedule.filter(item=>item.block===12);
+  const oldDates=['2026-12-04','2026-11-19'];
+  for(const [index,item] of [peri,taqui].entries()){
+    const planned=item.studySlots[0];
+    const historical={...planned,date:oldDates[index],end:480,minutes:8};
+    item.studySlots=[historical,{...planned,start:480,minutes:Math.ceil((planned.end-480)/60)}];
+    item.date=historical.date;
+  }
+  const completedSlot={...bradi.studySlots[0],date:'2026-11-20'};
+  bradi.studySlots=[completedSlot];
+  bradi.date=completedSlot.date;
+  state.videoPlayer.watched[completedSlot.videoId]=true;
+  bradi.manualQ=10;
+  bradi.manualFC=10;
+  const ui=ctx.__getUi();
+  ui.tab='cronograma';
+  ui.scheduleBlock='12';
+  const before=plain([peri.studySlots,taqui.studySlots,bradi.studySlots]);
+
+  assert.equal(ctx.ensureDurationStudyPlan(),true);
+  assert.equal(peri.date,peri.studySlots[1].date);
+  assert.equal(taqui.date,taqui.studySlots[1].date);
+  assert.deepEqual(plain([peri.studySlots,taqui.studySlots,bradi.studySlots]),before);
+  assert.equal(ctx.ensureDurationStudyPlan(),false);
+  const rows=ctx.filteredSchedule();
+  assert.deepEqual(plain(rows.map(item=>item.lessonOrder)),[1,2,3,4,5,6,7]);
+  assert.equal(ctx.scheduleTableDate(first),restartDay);
+  assert.equal(ctx.scheduleTableDate(taqui),taqui.studySlots[1].date);
+  assert.equal(ctx.scheduleTableDate(bradi),'');
+  assert.equal(ctx.scheduleContentEstimate(taqui),` · ${ctx.formatStudyHours(taqui.studySlots[1].minutes/60)} no plano`);
+  const html=ctx.renderScheduleTable(rows,true);
+  assert.doesNotMatch(html,/19\/11\/2026|04\/12\/2026|20\/11\/2026|class="muted">undefined/);
+  assert.match(ctx.renderScheduleTableDate(bradi),/Concluída/);
+  ui.scheduleDay=oldDates[1];
+  assert.equal(ctx.scheduleTableDate(taqui),oldDates[1]);
+  assert.deepEqual(plain(ctx.filteredSchedule().map(item=>item.id)),[taqui.id]);
+});

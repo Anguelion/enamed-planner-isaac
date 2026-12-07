@@ -686,19 +686,37 @@ function studyPlanPartWatched(part) {
 function byOfficialLessonOrder(a,b) {
   return n(a.block)-n(b.block) || n(a.lessonOrder)-n(b.lessonOrder) || n(a.row)-n(b.row);
 }
+function firstPlannedStudySlot(item,startDate) {
+  return item.studySlots?.find(slot=>slot.date>=startDate);
+}
+function setStudyPlanLessonDate(item,date,startDate) {
+  if(!date || item.date===date) return false;
+  item.originalDate ||= item.date;
+  item.date=date;
+  item.day=weekdayName(date);
+  const week=1+Math.floor((Date.parse(date)-Date.parse(startDate))/(7*86400000));
+  item.week=week>0 ? `Missão.${week}` : 'Histórico';
+  return true;
+}
 function ensureDurationStudyPlan() {
   if(videoCatalogLoadState !== 'ready' || !officialSchedule.length || !state.schedule?.length) return false;
   if(!videoCatalog.some(lesson => lesson.videos.some(video => n(video.durationSeconds)>0))) return false;
   const ordered = state.schedule.filter(item => n(item.block) >= STUDY_PLAN_START_BLOCK)
     .sort(byOfficialLessonOrder);
   if(!ordered.length) return false;
-  const plannedCount = ordered.filter(item => item.studySlots?.length && item.studySlots[0].date===item.date).length;
+  const effectiveFrom = nextStudyPlanDate(STUDY_PLAN_START_DATE);
+  const plannedCount = ordered.filter(item => item.studySlots?.length).length;
   const reviewDates = state.reschedule?.previousReviewDates;
   const reviewsAligned = reviewDates && previousBlockReviewSchedule().every(review=>/^\d{4}-\d{2}-\d{2}$/.test(reviewDates[review.key] || ''));
   if(state.schedulePlanVersion === STUDY_PLAN_VERSION && state.reschedule?.version===STUDY_PLAN_VERSION
-    && plannedCount===state.reschedule.plannedLessons && ordered.length===state.reschedule.eligibleLessons && reviewsAligned) return false;
-
-  const effectiveFrom = nextStudyPlanDate(STUDY_PLAN_START_DATE);
+    && state.reschedule.effectiveFrom===effectiveFrom
+    && plannedCount===state.reschedule.plannedLessons && ordered.length===state.reschedule.eligibleLessons && reviewsAligned) {
+    let repaired=false;
+    for(const item of ordered) {
+      if(setStudyPlanLessonDate(item,firstPlannedStudySlot(item,effectiveFrom)?.date,effectiveFrom)) repaired=true;
+    }
+    return repaired;
+  }
   const previousReviewDates = {};
   const previousReviews = previousBlockReviewSchedule();
   let reviewDate = effectiveFrom;
@@ -757,15 +775,9 @@ function ensureDurationStudyPlan() {
     const mostRecent = preserved.at(-1)?.date || '';
     if(mostRecent>lastPreservedDate) lastPreservedDate=mostRecent;
     item.originalDate ||= item.date;
-    const dateChanged = item.date !== slots[0].date;
     item.studySlots = slots;
-    item.date = slots[0].date;
-    item.day = weekdayName(item.date);
+    setStudyPlanLessonDate(item,firstPlannedStudySlot(item,effectiveFrom)?.date || slots[0].date,effectiveFrom);
     item.catchUp = false;
-    if(dateChanged || item.date>=effectiveFrom) {
-      const week = 1+Math.floor((Date.parse(item.date)-Date.parse(effectiveFrom))/(7*86400000));
-      item.week = week>0 ? `Missão.${week}` : 'Histórico';
-    }
   });
   state.reschedule = {
     version:STUDY_PLAN_VERSION,
@@ -4408,7 +4420,8 @@ function filteredSchedule() {
   const currentBlock = String(currentScheduleBlock());
   return state.schedule.filter(x => {
     const st = statusOf(x);
-    const okText = !q || [x.topic,x.area,x.week,x.priority,x.notes,x.date].join(' ').toLowerCase().includes(q);
+    const date=scheduleTableDate(x);
+    const okText = !q || [x.topic,x.area,x.week,x.priority,x.notes,date,fmtDate(date)].join(' ').toLowerCase().includes(q);
     const okArea = ui.area==='Todas' || x.area===ui.area;
     const okStatus = ui.status==='Todos' || st===ui.status;
     const okPriority = ui.priority==='Todas' || x.priority===ui.priority;
@@ -4416,7 +4429,7 @@ function filteredSchedule() {
     const okBlock = ui.scheduleBlock==='Todos' || (ui.scheduleBlock==='Atual' ? ui.scheduleDay || String(x.block)===currentBlock : String(x.block)===String(ui.scheduleBlock));
     const okDay = !ui.scheduleDay || scheduleIncludesDate(x,ui.scheduleDay);
     return okText && okArea && okStatus && okPriority && okStar && okBlock && okDay;
-  }).sort(ui.scheduleDay ? byOfficialLessonOrder : byDate);
+  }).sort(ui.scheduleDay || state.reschedule?.version===STUDY_PLAN_VERSION ? byOfficialLessonOrder : byDate);
 }
 function metric(label,value,foot='') { return `<div class="card metric-card"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-foot">${foot}</div></div>`; }
 function progress(label,value,foot='') { return `<div class="kpi-row"><div><strong>${label}</strong><div class="muted">${foot}</div></div><div>${pct(value)}</div></div><div class="progress"><span style="width:${pct(value)}"></span></div>`; }
@@ -4563,9 +4576,11 @@ function currentScheduleBlock() {
   if(state.reschedule?.version===STUDY_PLAN_VERSION) {
     const today = plannedStudyEntries(asOf);
     if(today.length) return (today.find(({item})=>statusOf(item)!=='Concluído') || today[0]).item.block;
-    const last = mainSchedule.filter(item => item.studySlots?.[0].date <= asOf).sort((a,b)=>byDate(b,a))[0];
-    if(last) return last.block;
-    return mainSchedule.filter(item=>item.studySlots?.length).sort(byDate)[0]?.block || STUDY_PLAN_START_BLOCK;
+    const planned = mainSchedule.map(item=>({item,slot:firstPlannedStudySlot(item,state.reschedule.effectiveFrom)}))
+      .filter(({slot})=>slot)
+      .sort((a,b)=>a.slot.date.localeCompare(b.slot.date) || byOfficialLessonOrder(a.item,b.item));
+    const last = planned.findLast(({slot})=>slot.date<=asOf);
+    return (last || planned[0])?.item.block || STUDY_PLAN_START_BLOCK;
   }
   const plannedStartBlock = n(state.reschedule?.fromBlock);
   const plannedStartDate = state.reschedule?.restartDate;
@@ -6244,7 +6259,7 @@ function renderCronogramaContent(resultsOnly=false) {
     }
     document.querySelectorAll('#cronograma .mission-day[data-schedule-day]').forEach(button=>{
       const day=button.dataset.scheduleDay;
-      const count=selectedItems.filter(item=>item.date===day).length;
+      const count=selectedItems.filter(item=>scheduleIncludesDate(item,day)).length;
       const countLabel=`${count} ${count===1?'aula':'aulas'}`;
       const label=button.querySelector('small');
       if(label) label.textContent=day===studyDateKey() ? 'Hoje' : countLabel;
@@ -6378,13 +6393,31 @@ function renderPendingLessons(items) {
 }
 function renderScheduleTable(rows, editable=false) {
   if(!rows.length) return '<div class="empty">Nada para mostrar aqui.</div>';
-  return `<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Data</th><th>Bloco</th><th>Tema</th><th>Área</th><th>Status</th><th class="num">Questões</th><th class="num">Banco</th><th class="num">Flashcards</th><th class="num">Horas</th><th class="num">Progresso</th><th>Anotações</th></tr></thead><tbody>${rows.map(x => { const bank=questionStatsForSchedule(x.id); const cards=flashcardStatsForSchedule(x.id); const videoCount=plannedVideoCountForSchedule(x); const videoDone=scheduleVideoCompleted(x); const selected=x.id===ui.scheduleSelectedId; return `<tr data-schedule-row="${escapeAttr(x.id)}" class="${x.starred?'schedule-starred-row ':''}${selected?'schedule-selected-row':''}" aria-selected="${selected}"><td class="schedule-date-cell">${fmtDate(scheduleTableDate(x))}<div class="muted">${weekdayName(scheduleTableDate(x))}</div></td><td class="schedule-block-cell">${x.block ?? ''}</td><td class="schedule-topic-cell"><div class="schedule-topic-line">${editable?`<button type="button" class="schedule-star-toggle ${x.starred?'active':''}" data-toggle-schedule-star="${escapeAttr(x.id)}" aria-pressed="${Boolean(x.starred)}" title="${x.starred?'Remover estrela':'Marcar aula com estrela'}" aria-label="${x.starred?'Remover estrela de':'Marcar com estrela'} ${escapeAttr(x.topic)}">${x.starred?'★':'☆'}</button>`:''}<button class="schedule-topic-link priority-chip ${priorityClass(x.priority)}" data-select-schedule-lesson="${escapeAttr(x.id)}" aria-pressed="${selected}"><strong>${escapeHtml(x.topic)}</strong>${selected?'<small class="schedule-selected-label">Selecionada</small>':''}</button>${videoCount?` <button class="tiny-btn" data-open-schedule-videos="${escapeAttr(x.id)}" title="Abrir videoaula">▶</button><button class="tiny-btn" data-toggle-schedule-video="${escapeAttr(x.id)}" title="Marcar videoaula como vista">${videoDone?'Vídeo ✓':'Vídeo'}</button>`:''}</div><div class="schedule-meta muted">Meta: ${lessonQuestionTarget(x)} questões · ${lessonFlashcardTarget(x)} flashcards${scheduleContentEstimate(x)}${videoCount?` · ${videoCount} vídeo${videoCount===1?'':'s'}`:''}</div></td><td>${escapeHtml(x.area)}</td><td data-schedule-status>${badgeStatus(statusOf(x))}</td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="q" type="number" min="0" step="1" value="${completedQuestions(x)}"><div class="auto-progress">Banco ${bank.done}${n(x.manualQ) ? ` · manual ${n(x.manualQ)}` : ''}</div></td><td class="num"><button class="tiny-btn" data-open-schedule-questions="${escapeAttr(x.id)}">Abrir</button><div class="bank-result"><strong>${bank.done}</strong> feitas<br>${bank.correct} certas · ${bank.done?pct(bank.rate):'-'}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="fc" type="number" min="0" step="1" value="${n(x.manualFC)+cards.reviews}"><div class="auto-progress">Revisões ${cards.reviews}${n(x.manualFC) ? ` · manual ${n(x.manualFC)}` : ''}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="hours" type="number" min="0" step="0.25" value="${n(x.hours)}"></td><td class="num" data-schedule-progress>${pct(progressOf(x))}</td><td><input class="notes-input" data-id="${x.id}" data-field="notes" value="${escapeAttr(x.notes)}"></td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Data</th><th>Bloco</th><th>Tema</th><th>Área</th><th>Status</th><th class="num">Questões</th><th class="num">Banco</th><th class="num">Flashcards</th><th class="num">Horas</th><th class="num">Progresso</th><th>Anotações</th></tr></thead><tbody>${rows.map(x => { const bank=questionStatsForSchedule(x.id); const cards=flashcardStatsForSchedule(x.id); const videoCount=plannedVideoCountForSchedule(x); const videoDone=scheduleVideoCompleted(x); const selected=x.id===ui.scheduleSelectedId; return `<tr data-schedule-row="${escapeAttr(x.id)}" class="${x.starred?'schedule-starred-row ':''}${selected?'schedule-selected-row':''}" aria-selected="${selected}"><td class="schedule-date-cell">${renderScheduleTableDate(x)}</td><td class="schedule-block-cell">${x.block ?? ''}</td><td class="schedule-topic-cell"><div class="schedule-topic-line">${editable?`<button type="button" class="schedule-star-toggle ${x.starred?'active':''}" data-toggle-schedule-star="${escapeAttr(x.id)}" aria-pressed="${Boolean(x.starred)}" title="${x.starred?'Remover estrela':'Marcar aula com estrela'}" aria-label="${x.starred?'Remover estrela de':'Marcar com estrela'} ${escapeAttr(x.topic)}">${x.starred?'★':'☆'}</button>`:''}<button class="schedule-topic-link priority-chip ${priorityClass(x.priority)}" data-select-schedule-lesson="${escapeAttr(x.id)}" aria-pressed="${selected}"><strong>${escapeHtml(x.topic)}</strong>${selected?'<small class="schedule-selected-label">Selecionada</small>':''}</button>${videoCount?` <button class="tiny-btn" data-open-schedule-videos="${escapeAttr(x.id)}" title="Abrir videoaula">▶</button><button class="tiny-btn" data-toggle-schedule-video="${escapeAttr(x.id)}" title="Marcar videoaula como vista">${videoDone?'Vídeo ✓':'Vídeo'}</button>`:''}</div><div class="schedule-meta muted">Meta: ${lessonQuestionTarget(x)} questões · ${lessonFlashcardTarget(x)} flashcards${scheduleContentEstimate(x)}${videoCount?` · ${videoCount} vídeo${videoCount===1?'':'s'}`:''}</div></td><td>${escapeHtml(x.area)}</td><td data-schedule-status>${badgeStatus(statusOf(x))}</td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="q" type="number" min="0" step="1" value="${completedQuestions(x)}"><div class="auto-progress">Banco ${bank.done}${n(x.manualQ) ? ` · manual ${n(x.manualQ)}` : ''}</div></td><td class="num"><button class="tiny-btn" data-open-schedule-questions="${escapeAttr(x.id)}">Abrir</button><div class="bank-result"><strong>${bank.done}</strong> feitas<br>${bank.correct} certas · ${bank.done?pct(bank.rate):'-'}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="fc" type="number" min="0" step="1" value="${n(x.manualFC)+cards.reviews}"><div class="auto-progress">Revisões ${cards.reviews}${n(x.manualFC) ? ` · manual ${n(x.manualFC)}` : ''}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="hours" type="number" min="0" step="0.25" value="${n(x.hours)}"></td><td class="num" data-schedule-progress>${pct(progressOf(x))}</td><td><input class="notes-input" data-id="${x.id}" data-field="notes" value="${escapeAttr(x.notes)}"></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function scheduleTableDate(item) {
-  return ui.tab==='cronograma' && ui.scheduleDay && scheduleIncludesDate(item,ui.scheduleDay) ? ui.scheduleDay : item.date;
+  if(ui.tab!=='cronograma') return item.date;
+  if(ui.scheduleDay && scheduleIncludesDate(item,ui.scheduleDay)) return ui.scheduleDay;
+  const plan=state.reschedule;
+  if(plan?.version===STUDY_PLAN_VERSION && n(item.block)>=STUDY_PLAN_START_BLOCK) {
+    return firstPlannedStudySlot(item,plan.effectiveFrom)?.date || '';
+  }
+  return item.date;
+}
+function renderScheduleTableDate(item) {
+  const date=scheduleTableDate(item);
+  if(date) return `${fmtDate(date)}<div class="muted">${weekdayName(date)}</div>`;
+  return `<span class="muted">${statusOf(item)==='Concluído'?'Concluída':'Sem data'}</span>`;
 }
 function scheduleContentEstimate(item) {
-  const minutes = (item.studySlots||[]).reduce((sum,slot)=>sum+slot.minutes,0);
+  let slots=item.studySlots || [];
+  const plan=state.reschedule;
+  if(ui.tab==='cronograma' && ui.scheduleDay) slots=slots.filter(slot=>slot.date===ui.scheduleDay);
+  else if(ui.tab==='cronograma' && plan?.version===STUDY_PLAN_VERSION && n(item.block)>=STUDY_PLAN_START_BLOCK) {
+    slots=slots.filter(slot=>slot.date>=plan.effectiveFrom);
+    if(!slots.length) return '';
+  }
+  const minutes = slots.reduce((sum,slot)=>sum+slot.minutes,0);
   return minutes ? ` · ${formatStudyHours(minutes/60)} no plano` : n(item.metaH) ? ` · ${formatStudyHours(item.metaH)}` : '';
 }
 function updateScheduleMissionProgress() {
@@ -6428,7 +6461,7 @@ function enhanceScheduleStudyIcons() {
       const aFuture=a.date>=today;
       const bFuture=b.date>=today;
       if(aFuture!==bFuture) return aFuture?-1:1;
-      return aFuture ? byDate(a,b) : byDate(b,a);
+      return aFuture ? a.date.localeCompare(b.date) || byOfficialLessonOrder(a,b) : byDate(b,a);
     })[0] || null;
   document.querySelectorAll('.schedule-table tbody tr').forEach(row => {
     const videoToggle=row.querySelector('[data-toggle-schedule-video]');
