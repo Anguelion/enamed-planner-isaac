@@ -2054,9 +2054,9 @@
     "anki-hematologia-anemias-macrociticas-e7381822d42ca8a7": {
       "number": "1089e",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-14T22:30:58.172Z",
-      "nextAttemptAt": "2026-12-05T22:30:58.172Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-08T18:41:49.393Z",
+      "nextAttemptAt": "2027-01-05T18:41:49.393Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -2064,9 +2064,9 @@
     "anki-hematologia-anemias-macrociticas-fdce150efc352ad2": {
       "number": "1090e",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-14T22:31:03.372Z",
-      "nextAttemptAt": "2026-12-05T22:31:03.372Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-08T18:41:54.604Z",
+      "nextAttemptAt": "2027-01-05T18:41:54.604Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -2094,9 +2094,9 @@
     "anki-hematologia-anemias-macrociticas-ec69e44435a2b56c": {
       "number": "1093e",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-14T22:31:08.587Z",
-      "nextAttemptAt": "2026-12-05T22:31:08.587Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-08T18:42:00.486Z",
+      "nextAttemptAt": "2027-01-05T18:42:00.486Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -3764,9 +3764,9 @@
     "anki-hematologia-gamopatias-monoclonais-4b9d34c0be628d63": {
       "number": "1064j",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-17T16:09:24.259Z",
-      "nextAttemptAt": "2026-12-01T16:09:24.259Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-08T18:42:05.688Z",
+      "nextAttemptAt": "2026-12-29T18:42:05.688Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -4174,9 +4174,9 @@
     "anki-hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes-3da3e8e87ee50fb8": {
       "number": "1054b",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-21T14:45:01.644Z",
-      "nextAttemptAt": "2026-12-05T14:45:01.644Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-08T18:42:10.871Z",
+      "nextAttemptAt": "2026-12-29T18:42:10.871Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -4214,9 +4214,9 @@
     "anki-hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes-03aaa0aa7c6faf77": {
       "number": "1059b",
       "status": "not_found",
-      "attempts": 4,
-      "lastAttemptAt": "2026-11-03T14:25:54.668Z",
-      "nextAttemptAt": "2026-12-01T14:25:54.668Z",
+      "attempts": 5,
+      "lastAttemptAt": "2026-12-08T18:42:16.056Z",
+      "nextAttemptAt": "2027-01-07T18:42:16.056Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8172,5 +8172,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-11-30T19:26:21.912Z"
+  "updatedAt": "2026-12-08T18:42:16.056Z"
 }
