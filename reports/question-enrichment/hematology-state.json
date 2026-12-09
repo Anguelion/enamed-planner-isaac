@@ -3134,9 +3134,9 @@
     "anki-hematologia-anemias-microciticas-2f16b48e39aa44d7": {
       "number": "10100d",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-18T15:46:28.511Z",
-      "nextAttemptAt": "2026-12-09T15:46:28.511Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-09T21:15:09.832Z",
+      "nextAttemptAt": "2027-01-06T21:15:09.832Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -5333,10 +5333,10 @@
     },
     "anki-hematologia-introducao-ao-estudo-das-anemias-10a2fec4ecddf586": {
       "number": "1003a",
-      "status": "low_confidence",
-      "attempts": 1,
-      "lastAttemptAt": "2026-10-08T23:25:37.684Z",
-      "nextAttemptAt": "2026-12-07T23:25:37.684Z",
+      "status": "not_found",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-09T21:15:15.139Z",
+      "nextAttemptAt": "2026-12-23T21:15:15.139Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -6134,9 +6134,9 @@
     "anki-hematologia-introducao-ao-estudo-das-anemias-5bd6192fa98e8aaa": {
       "number": "1083a",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-10T14:59:17.013Z",
-      "nextAttemptAt": "2026-12-01T14:59:17.013Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-09T21:15:20.395Z",
+      "nextAttemptAt": "2027-01-06T21:15:20.395Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -6144,9 +6144,9 @@
     "anki-hematologia-introducao-ao-estudo-das-anemias-ac94d441251b57c3": {
       "number": "1084a",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-10T14:59:22.457Z",
-      "nextAttemptAt": "2026-12-01T14:59:22.457Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-09T21:15:25.634Z",
+      "nextAttemptAt": "2027-01-06T21:15:25.634Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -6544,9 +6544,9 @@
     "anki-hematologia-leucemias-agudas-0914be835ef630e1": {
       "number": "1034h",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-18T15:46:33.726Z",
-      "nextAttemptAt": "2026-12-09T15:46:33.726Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-09T21:15:30.858Z",
+      "nextAttemptAt": "2027-01-06T21:15:30.858Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -6554,9 +6554,9 @@
     "anki-hematologia-leucemias-agudas-d2f3b9d99f64c3ae": {
       "number": "1035h",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-18T15:46:38.916Z",
-      "nextAttemptAt": "2026-12-09T15:46:38.916Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-09T21:15:36.084Z",
+      "nextAttemptAt": "2027-01-06T21:15:36.084Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8172,5 +8172,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-08T18:42:16.056Z"
+  "updatedAt": "2026-12-09T21:15:36.084Z"
 }

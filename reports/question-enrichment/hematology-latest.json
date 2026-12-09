@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T18:41:48.949Z",
+  "generatedAt": "2026-12-09T21:15:09.354Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
@@ -7,49 +7,49 @@
   "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-anemias-macrociticas-e7381822d42ca8a7",
-      "number": "1089e",
-      "file": "question_bank/hematologia-anemias-macrociticas.json",
+      "id": "anki-hematologia-anemias-microciticas-2f16b48e39aa44d7",
+      "number": "10100d",
+      "file": "question_bank/hematologia-anemias-microciticas.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-anemias-macrociticas-fdce150efc352ad2",
-      "number": "1090e",
-      "file": "question_bank/hematologia-anemias-macrociticas.json",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-10a2fec4ecddf586",
+      "number": "1003a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-anemias-macrociticas-ec69e44435a2b56c",
-      "number": "1093e",
-      "file": "question_bank/hematologia-anemias-macrociticas.json",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-5bd6192fa98e8aaa",
+      "number": "1083a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-gamopatias-monoclonais-4b9d34c0be628d63",
-      "number": "1064j",
-      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-ac94d441251b57c3",
+      "number": "1084a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes-3da3e8e87ee50fb8",
-      "number": "1054b",
-      "file": "question_bank/hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes.json",
+      "id": "anki-hematologia-leucemias-agudas-0914be835ef630e1",
+      "number": "1034h",
+      "file": "question_bank/hematologia-leucemias-agudas.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes-03aaa0aa7c6faf77",
-      "number": "1059b",
-      "file": "question_bank/hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes.json",
+      "id": "anki-hematologia-leucemias-agudas-d2f3b9d99f64c3ae",
+      "number": "1035h",
+      "file": "question_bank/hematologia-leucemias-agudas.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
