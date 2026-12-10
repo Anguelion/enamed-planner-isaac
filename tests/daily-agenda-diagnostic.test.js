@@ -19,7 +19,7 @@ test('pauta mantém os minutos originais de prática quando o vídeo é concluí
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-07';
+  const date='2026-12-10';
   const [{item,slot}] = ctx.plannedStudyEntries(date);
   assert.equal(ctx.dailyStudyAction(date).type,'video');
   ctx.__getState().videoPlayer.watched[slot.videoId]=true;
@@ -34,24 +34,67 @@ test('pauta mantém os minutos originais de prática quando o vídeo é concluí
   assert.equal(item.topic,'Medidas de Associação');
 });
 
-test('no domingo Hoje antecipa a retomada e a Trilha abre na semana de início', () => {
+test('antes da retomada Hoje antecipa a pauta e a Trilha abre na semana de início', () => {
   const ctx = loadPlannerSandbox();
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
   const sunday='2026-12-06';
-  const monday='2026-12-07';
+  const start='2026-12-10';
   ctx.studyDateKey=()=>sunday;
   const dashboard=ctx.renderDashboardStudyPlan(sunday);
-  assert.match(dashboard,/Estudo de 07\/12\/2026/);
+  assert.match(dashboard,/Estudo de 10\/12\/2026/);
   assert.match(dashboard,/Medidas de Associação/);
   assert.match(dashboard,/data-study-budget-date="2026-12-06"/);
-  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-07"/);
+  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-10"/);
   assert.doesNotMatch(ctx.renderDashboardStudyPlan('2026-12-05'),/Medidas de Associação/);
-  assert.equal(ctx.scheduleWeekAnchor(),monday);
-  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-07"/);
+  assert.equal(ctx.scheduleWeekAnchor(),start);
+  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-10"/);
   ctx.__getUi().scheduleWeekAnchor=sunday;
   assert.equal(ctx.scheduleWeekAnchor(),sunday);
+});
+
+test('a agenda usa a posição mais recente do vídeo para exibir e estimar o trecho pendente',()=>{
+  const ctx=loadPlannerSandbox();
+  ctx.__setOfficialSchedule(require('../official_schedule.json').items);
+  ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
+  ctx.normalizeSyncedPlannerState();
+  const date='2026-12-10';
+  const {item,slot}=ctx.plannedStudyEntries(date)[0];
+  const player=ctx.__getState().videoPlayer;
+  player.progress[slot.videoId]={currentTime:slot.end,updatedAt:`${date}T13:00:00Z`};
+  player.resume[slot.videoId]=360;
+  player.resumeUpdatedAt[slot.videoId]=`${date}T15:00:00Z`;
+  assert.equal(ctx.plannedVideoOptions(item,slot).done,false);
+  assert.equal(ctx.dailyStudyAction(date).type,'video');
+  assert.equal(ctx.dailyStudyAction(date).minutes,Math.ceil((slot.end-360)/60));
+  assert.doesNotMatch(ctx.renderStudyPlanDay(date),/min · visto/);
+});
+
+test('Começar abre uma sessão de flashcards se a meta de questões da aula já foi cumprida',async()=>{
+  const ctx=loadPlannerSandbox();
+  ctx.__setOfficialSchedule(require('../official_schedule.json').items);
+  ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
+  ctx.normalizeSyncedPlannerState();
+  const date='2026-12-10';
+  const {item,slot}=ctx.plannedStudyEntries(date)[0];
+  const state=ctx.__getState();
+  state.videoPlayer.watched[slot.videoId]=true;
+  item.manualQ=10;
+  ctx.getDayLog(date).lessonMinutes=56;
+  const card={id:'card-da-aula',scheduleId:item.id,front:'Frente do teste',back:'Verso do teste',waiting:true};
+  state.flashcardLibrary=[card];
+  state.flashcardSettings.newLimit=1;
+  assert.equal(ctx.dailyStudyAction(date).type,'flashcards');
+  const tabs=[];
+  ctx.navigateToTab=tab=>tabs.push(tab);
+  await ctx.startDailyStudyAction(date);
+  assert.deepEqual(tabs,['flashcards']);
+  assert.equal(ctx.__getUi().flashcardCustomSessionIds[0],card.id);
+  assert.equal(ctx.__getUi().flashcardStudySession.plannedMinutes,49);
+  assert.equal(card.waiting,false);
+  state.flashcardSettings.newLimit=0;
+  assert.notEqual(ctx.dailyStudyAction(date).type,'flashcards');
 });
 
 test('diagnóstico exclui itens respondidos ou repetidos e cobre Saúde Mental e Saúde Coletiva', () => {
