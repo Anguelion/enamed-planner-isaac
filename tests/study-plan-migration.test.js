@@ -6,8 +6,8 @@ const { loadPlannerSandbox } = require('./planner-sandbox');
 
 const legacyVersion = 'block12-duration-2026-11-16-v1';
 const firstDay = '2026-11-16';
-const restartDay = '2026-12-10';
-const nextDay = '2026-12-11';
+const restartDay = '2026-12-11';
+const nextDay = '2026-12-14';
 const plain = value=>JSON.parse(JSON.stringify(value));
 
 function plannerWithLegacyDay() {
@@ -64,7 +64,7 @@ test('migra o trecho pendente do vídeo e mantém a parte estudada na data anter
   }
 });
 
-test('recalcula a pauta de 10/12 e retoma do ponto salvo',()=>{
+test('recalcula a pauta de 11/12 e retoma do ponto salvo',()=>{
   const {ctx,state,first,second,video} = plannerWithLegacyDay();
   for(const item of [first,second]) {
     item.date=restartDay;
@@ -126,7 +126,7 @@ test('dois aparelhos que migraram separadamente adotam as datas da primeira migr
   assert.equal(synced.schedule.find(item=>item.id===first.id).studySlots[0].date,restartDay);
 });
 
-test('replaneja um plano v2 em 10/12 e conserva os slots de aulas concluídas',()=>{
+test('replaneja um plano v2 em 11/12 e conserva os slots de aulas concluídas',()=>{
   const {ctx,state,first,video} = plannerWithLegacyDay();
   const oldVersion='block12-duration-2026-11-16-v2';
   state.schedulePlanVersion=oldVersion;
@@ -137,7 +137,7 @@ test('replaneja um plano v2 em 10/12 e conserva os slots de aulas concluídas',(
   first.manualFC=10;
   state.previousBlockReviews={'1:1':{done:true,updatedAt:'2026-11-18T15:00:00Z'}};
   ctx.ensureDurationStudyPlan();
-  assert.equal(state.reschedule.version,'block12-duration-2026-12-10-v5');
+  assert.equal(state.reschedule.version,'block12-duration-2026-12-11-v6');
   assert.deepEqual(plain(first.studySlots),completedSlots);
   const reviews=ctx.previousBlockReviewSchedule();
   assert.equal(reviews[0].date,firstDay);
@@ -159,7 +159,7 @@ test('uma posição antiga não faz o calendário tratar o dia atual como já in
   assert.equal(moved.start,600);
 });
 
-test('a migração do plano de 30/11 abre em 10/12 pela ordem oficial e tira Bradiarritmias da abertura',()=>{
+test('a migração do plano de 30/11 abre em 11/12 pela ordem oficial e tira Bradiarritmias da abertura',()=>{
   const {ctx,state} = plannerWithLegacyDay();
   const oldVersion='block12-duration-2026-11-29-v3';
   state.schedulePlanVersion=oldVersion;
@@ -175,8 +175,8 @@ test('a migração do plano de 30/11 abre em 10/12 pela ordem oficial e tira Bra
   ctx.ensureDurationStudyPlan();
   assert.deepEqual(plain(ctx.plannedStudyEntries(restartDay).map(({item})=>item.lessonOrder)),[1]);
   assert.deepEqual(plain(ctx.plannedStudyEntries(nextDay).map(({item})=>item.lessonOrder)),[2,3]);
-  assert.equal(lessons[6].studySlots[0].date,'2026-12-17');
-  assert.equal(state.reschedule.plannedFinishDate,'2027-05-27');
+  assert.equal(lessons[6].studySlots[0].date,'2026-12-18');
+  assert.equal(state.reschedule.plannedFinishDate,'2027-05-28');
   assert.match(ctx.renderStudyPlanDay(restartDay),/Medidas de Associação/);
   assert.doesNotMatch(ctx.renderStudyPlanDay(restartDay),/Bradiarritmias/);
 });
@@ -198,10 +198,10 @@ test('a retomada mantém a ordem quando uma parte de Dor Pélvica já consta com
   ctx.ensureDurationStudyPlan();
   const lessons=state.schedule.filter(item=>item.block===12);
   assert.equal(lessons[3].studySlots.length,1);
-  assert.equal(lessons[3].studySlots[0].date,'2026-12-14');
-  assert.equal(lessons[5].studySlots[0].date,'2026-12-15');
-  assert.equal(lessons[6].studySlots[0].date,'2026-12-16');
-  assert.equal(state.reschedule.plannedFinishDate,'2027-05-26');
+  assert.equal(lessons[3].studySlots[0].date,'2026-12-15');
+  assert.equal(lessons[5].studySlots[0].date,'2026-12-16');
+  assert.equal(lessons[6].studySlots[0].date,'2026-12-17');
+  assert.equal(state.reschedule.plannedFinishDate,'2027-05-27');
 });
 
 test('a Trilha usa a próxima data e mantém as datas anteriores de estudo no histórico',()=>{
@@ -282,19 +282,60 @@ test('a Trilha avança para o próximo dia de uma aula dividida e preserva a dat
   assert.equal(ctx.scheduleTableDate(item),firstDate);
 });
 
-test('a retomada de 10/12 reaproveita o que já foi concluído no plano de 07/12',()=>{
+test('a retomada de 11/12 reaproveita o que já foi concluído no plano de 10/12 sem exigir flashcards',()=>{
   const {ctx,state,first,video}=plannerWithLegacyDay();
-  const old='block12-duration-2026-12-07-v4';
+  const old='block12-duration-2026-12-10-v5';
   state.schedulePlanVersion=old;
-  state.reschedule={version:old,restartDate:'2026-12-07',effectiveFrom:'2026-12-07'};
-  first.date='2026-12-07';
+  state.reschedule={version:old,restartDate:'2026-12-10',effectiveFrom:'2026-12-10'};
+  first.date='2026-12-10';
   first.studySlots[0].date=first.date;
   state.videoPlayer.watched[video.id]=true;
   first.manualQ=10;
-  first.manualFC=10;
+  first.manualFC=0;
   ctx.ensureDurationStudyPlan();
-  assert.equal(first.studySlots[0].date,'2026-12-07');
+  assert.equal(first.studySlots[0].date,'2026-12-10');
   assert.equal(ctx.statusOf(first),'Concluído');
   assert.equal(ctx.plannedStudyEntries(restartDay)[0].item.lessonOrder,2);
   assert.equal(ctx.dailyStudyAction(restartDay).item.lessonOrder,2);
+});
+
+test('equilibra dias consecutivos sem trocar a ordem das videoaulas',()=>{
+  const ctx=loadPlannerSandbox();
+  const plan=minutes=>{
+    const lessons=minutes.map((duration,index)=>({id:`aula-${index}`,duration}));
+    return plain([...ctx.buildStudyPlan(lessons,item=>[{video:{id:item.id,durationSeconds:item.duration*60}}],restartDay,[]).slotsByLesson.values()].flat());
+  };
+  const balanced=plan([45,42,20]);
+  assert.deepEqual(balanced.map(slot=>[slot.videoId,slot.date]),[
+    ['aula-0',restartDay],['aula-1',nextDay],['aula-2',nextDay]
+  ]);
+  assert.deepEqual(plan([75,75]).map(slot=>[slot.date,slot.minutes]),[[restartDay,75],[nextDay,75]]);
+});
+
+test('só aula e questões contam para completar uma aula e o bloco inteiro',()=>{
+  const {ctx,state}=plannerWithLegacyDay();
+  const lessons=state.schedule.filter(item=>item.block===12);
+  const first=lessons[0];
+  first.hours=0;
+  first.manualQ=0;
+  first.manualFC=50;
+  assert.equal(ctx.statusOf(first),'Não Iniciado');
+  assert.equal(ctx.progressOf(first),0);
+
+  ctx.__setQuestionBank([{id:'outra-semana',collectionBlock:'11',topic:'Tema de outro bloco',options:{A:'A',B:'B'}}]);
+  for(const item of lessons) {
+    ctx.studyPlanParts(item).forEach(part=>{state.videoPlayer.watched[part.video.id]=true;});
+    item.manualQ=10;
+    item.manualFC=0;
+  }
+  first.manualQ=9;
+  assert.equal(ctx.lessonQuestionTarget(first),10);
+  assert.equal(ctx.statusOf(first),'Aguardando');
+  assert.equal(ctx.progressOf(first),0.95);
+  assert.notEqual(ctx.blockStatus(12),'done');
+  assert.ok(!ctx.completedAcademicBlockIds().includes('12'));
+  first.manualQ=10;
+  assert.equal(ctx.statusOf(first),'Concluído');
+  assert.equal(ctx.blockStatus(12),'done');
+  assert.ok(ctx.completedAcademicBlockIds().includes('12'));
 });

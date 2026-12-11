@@ -116,10 +116,10 @@ const INITIAL_ROUTE = PlannerUX?.parseRoute(window.location.hash) || {tab:''};
 const LESSON_MIN_QUESTIONS = 10;
 const LESSON_MIN_FLASHCARDS = 10;
 const DAILY_STUDY_MINUTE_OPTIONS = [10, 25, 45, 90, 120];
-const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3','block12-duration-2026-12-07-v4'];
-const STUDY_PLAN_VERSION = 'block12-duration-2026-12-10-v5';
+const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3','block12-duration-2026-12-07-v4','block12-duration-2026-12-10-v5'];
+const STUDY_PLAN_VERSION = 'block12-duration-2026-12-11-v6';
 const STUDY_PLAN_START_BLOCK = 12;
-const STUDY_PLAN_START_DATE = '2026-12-10';
+const STUDY_PLAN_START_DATE = '2026-12-11';
 const STUDY_PLAN_DAILY_MINUTES = 120;
 const STUDY_PLAN_CONTENT_MINUTES = 90;
 const STUDY_PLAN_PRACTICE_MINUTES = 20;
@@ -633,22 +633,8 @@ function nextStudyPlanDate(date,breakDates=STUDY_PLAN_BREAK_DATES) {
   return day;
 }
 function buildStudyPlan(lessons, partsForLesson, restartDate, breakDates) {
-  const nextStudyDate = date => nextStudyPlanDate(date,breakDates);
-  let date = nextStudyDate(restartDate);
-  let usedMinutes = 0;
-  const lessonIds = new Set();
-  const assign = (item, slot) => {
-    if(usedMinutes + slot.minutes > STUDY_PLAN_CONTENT_MINUTES || (lessonIds.size === 2 && !lessonIds.has(item.id))) {
-      date = nextStudyDate(addDays(date,1));
-      usedMinutes = 0;
-      lessonIds.clear();
-    }
-    usedMinutes += slot.minutes;
-    lessonIds.add(item.id);
-    return {...slot,date};
-  };
-  const slotsByLesson = new Map();
-  lessons.forEach(item => {
+  const slotsByLesson = new Map(lessons.map(item=>[item.id,[]]));
+  const entries = lessons.flatMap(item => {
     const parts = partsForLesson(item);
     const slots = parts.flatMap(({video,practice,resumeFrom=0}) => {
       if(practice) return [{minutes:45,practice:true}];
@@ -665,8 +651,37 @@ function buildStudyPlan(lessons, partsForLesson, restartDate, breakDates) {
       });
     });
     if(!slots.length) slots.push({minutes:65});
-    slotsByLesson.set(item.id,slots.map(slot => assign(item,slot)));
+    return slots.map(slot=>({id:item.id,slot}));
   });
+
+  // Cada dia recebe um trecho contíguo da sequência oficial. Entre calendários
+  // com o mesmo número de dias, somar os quadrados favorece cargas próximas.
+  const choices = new Array(entries.length+1);
+  choices[entries.length]={days:0,load:0};
+  for(let start=entries.length-1;start>=0;start--) {
+    const ids=new Set();
+    let minutes=0;
+    for(let end=start;end<entries.length;end++) {
+      const {id,slot}=entries[end];
+      ids.add(id);
+      minutes+=slot.minutes;
+      if(ids.size>2 || minutes>STUDY_PLAN_CONTENT_MINUTES) break;
+      const tail=choices[end+1];
+      const days=tail.days+1;
+      const load=tail.load+minutes*minutes;
+      const best=choices[start];
+      if(!best || days<best.days || (days===best.days && load<best.load)) {
+        choices[start]={days,load,end:end+1};
+      }
+    }
+  }
+  let date=nextStudyPlanDate(restartDate,breakDates);
+  for(let start=0;start<entries.length;) {
+    const end=choices[start].end;
+    for(const {id,slot} of entries.slice(start,end)) slotsByLesson.get(id).push({...slot,date});
+    start=end;
+    if(start<entries.length) date=nextStudyPlanDate(addDays(date,1),breakDates);
+  }
   return {slotsByLesson,finishDate:date};
 }
 function studyPlanVideoCheckpoint(videoId) {
@@ -736,9 +751,8 @@ function ensureDurationStudyPlan() {
     // mesmo ID. O plano só reserva tempo para o que falta.
     const parts = studyPlanParts(item);
     const read = studyPlanReadingCompleted(item);
-    const contentDone = read || (parts.length && parts.every(part=>studyPlanPartWatched(part)
-      || (n(part.video.durationSeconds)>0 && studyPlanVideoCheckpoint(part.video.id)>=n(part.video.durationSeconds))));
-    const lessonDone = contentDone && completedQuestions(item)>=LESSON_MIN_QUESTIONS && completedFlashcards(item)>=LESSON_MIN_FLASHCARDS;
+    const contentDone = lessonContentComplete(item,parts);
+    const lessonDone = contentDone && lessonQuestionsComplete(item);
     const preserved = (item.studySlots || []).flatMap(slot=>{
       if(slot.date>=effectiveFrom) return [];
       if(lessonDone) return [slot];
@@ -796,7 +810,7 @@ function ensureDurationStudyPlan() {
     eligibleLessons:ordered.length,
     weekdaysOnly:true,
     studyBreakDates:[...STUDY_PLAN_BREAK_DATES],
-    method:'Aulas na ordem oficial com até 90 minutos de conteúdo por dia útil, ao menos 20 minutos de prática e 10 a 15 de revisão nos dias com revisão programada.'
+    method:'Aulas na ordem oficial, com cargas diárias equilibradas pela duração. Até 90 minutos de conteúdo por dia útil, ao menos 20 minutos para questões e 10 a 15 minutos de revisão nos dias programados.'
   };
   state.schedulePlanVersion = STUDY_PLAN_VERSION;
   state.dashboardSettings ||= {};
@@ -4361,27 +4375,38 @@ function clamp(v,min=0,max=1) { return Math.max(min, Math.min(max, n(v))); }
 function availableQuestionsForLesson(item) {
   if(!item || !questionBank.length) return null;
   ensureQuestionStatsIndex();
-  return n(renderCache.questionAvailability.get(item.id));
+  const count=n(renderCache.questionAvailability.get(item.id));
+  const block=String(item.block);
+  if(count || questionCollectionIsLoaded(block) || questionBank.some(question=>String(question.collectionBlock)===block)) return count;
+  return null;
 }
 function lessonQuestionTarget(item) {
   const available = availableQuestionsForLesson(item);
   return available === null ? LESSON_MIN_QUESTIONS : Math.min(LESSON_MIN_QUESTIONS, available);
 }
+function lessonQuestionsComplete(item) {
+  return completedQuestions(item)>=lessonQuestionTarget(item);
+}
 function lessonFlashcardTarget() { return LESSON_MIN_FLASHCARDS; }
 function studyPlanReadingCompleted(item) {
   return Boolean(state.materials?.[STUDY_PLAN_READINGS[`${item.block}:${item.lessonOrder}`]]?.completed);
 }
+function lessonContentComplete(item,parts) {
+  if(studyPlanReadingCompleted(item) || scheduleVideoCompleted(item)) return true;
+  const videos=parts ?? studyPlanParts(item);
+  return videos.length>0 && videos.every(part=>studyPlanPartWatched(part)
+    || (n(part.video.durationSeconds)>0 && studyPlanVideoCheckpoint(part.video.id)>=n(part.video.durationSeconds)));
+}
 function statusOf(item) {
-  const contentDone = scheduleVideoCompleted(item) || studyPlanReadingCompleted(item);
-  if(contentDone && completedQuestions(item) >= lessonQuestionTarget(item) && completedFlashcards(item) >= lessonFlashcardTarget(item)) return 'Concluído';
-  if(contentDone || n(item.hours) > 0 || completedQuestions(item) > 0 || completedFlashcards(item) > 0) return 'Aguardando';
+  const contentDone=lessonContentComplete(item);
+  if(contentDone && lessonQuestionsComplete(item)) return 'Concluído';
+  if(contentDone || n(item.hours)>0 || completedQuestions(item)>0) return 'Aguardando';
   return 'Não Iniciado';
 }
 function progressOf(item) {
-  if(statusOf(item)==='Concluído') return 1;
   const questionTarget = lessonQuestionTarget(item);
   const questionProgress = questionTarget ? clamp(completedQuestions(item)/questionTarget) : 1;
-  return clamp(((scheduleVideoCompleted(item) || studyPlanReadingCompleted(item) ? 1 : 0) + questionProgress + clamp(completedFlashcards(item)/lessonFlashcardTarget(item))) / 3);
+  return ((lessonContentComplete(item) ? 1 : 0)+questionProgress)/2;
 }
 function badgeStatus(s) { const cls = s==='Concluído'?'done':s==='Aguardando'?'wait':'no'; return `<span class="badge ${cls}">${s}</span>`; }
 function byDate(a,b) { return a.date.localeCompare(b.date) || n(a.block)-n(b.block) || n(a.row)-n(b.row) || a.topic.localeCompare(b.topic); }
@@ -4400,11 +4425,10 @@ function totals() {
   const due = schedule.filter(x => x.date <= ui.refDate);
   const overdue = due.filter(x => statusOf(x)!=='Concluído');
   const debtQ = overdue.reduce((s,x)=>s+Math.max(0,lessonQuestionTarget(x)-completedQuestions(x)),0);
-  const debtFC = overdue.reduce((s,x)=>s+Math.max(0,lessonFlashcardTarget(x)-completedFlashcards(x)),0);
   return {
     total: schedule.length, completed, progress: completed / Math.max(schedule.length,1),
     q: schedule.reduce((s,x)=>s+completedQuestions(x),0), fc: schedule.reduce((s,x)=>s+completedFlashcards(x),0), hours: schedule.reduce((s,x)=>s+n(x.hours),0),
-    due: due.length, overdue: overdue.length, debtQ, debtFC,
+    due: due.length, overdue: overdue.length, debtQ,
     next: schedule.filter(x => x.date >= ui.refDate && statusOf(x)!=='Concluído').sort(byDate)[0]
   };
 }
@@ -4412,10 +4436,10 @@ function areaStats() {
   const map = new Map();
   state.schedule.forEach(x => {
     const k = x.area || 'Sem área';
-    if(!map.has(k)) map.set(k, {area:k,total:0,done:0,q:0,metaQ:0,fc:0,metaFC:0,hours:0,items:[]});
-    const m = map.get(k); m.total++; m.done += statusOf(x)==='Concluído'?1:0; m.q+=completedQuestions(x); m.metaQ+=lessonQuestionTarget(x); m.fc+=completedFlashcards(x); m.metaFC+=lessonFlashcardTarget(x); m.hours+=n(x.hours); m.items.push(x);
+    if(!map.has(k)) map.set(k, {area:k,total:0,done:0,q:0,metaQ:0,fc:0,hours:0,items:[]});
+    const m = map.get(k); m.total++; m.done += statusOf(x)==='Concluído'?1:0; m.q+=completedQuestions(x); m.metaQ+=lessonQuestionTarget(x); m.fc+=completedFlashcards(x); m.hours+=n(x.hours); m.items.push(x);
   });
-  return [...map.values()].map(x => ({...x, progress:x.done/Math.max(x.total,1), debtQ:Math.max(0,x.metaQ-x.q), debtFC:Math.max(0,x.metaFC-x.fc)})).sort((a,b)=>a.progress-b.progress || b.total-a.total);
+  return [...map.values()].map(x => ({...x, progress:x.done/Math.max(x.total,1), debtQ:Math.max(0,x.metaQ-x.q)})).sort((a,b)=>a.progress-b.progress || b.total-a.total);
 }
 function filteredSchedule() {
   const q = ui.search.toLowerCase().trim();
@@ -4537,7 +4561,7 @@ function plannedVideoOptions(item,slot) {
 }
 function plannedStudySlotDone(item,slot) {
   if(slot.videoId) return plannedVideoOptions(item,slot).done;
-  if(slot.practice) return completedQuestions(item)>=lessonQuestionTarget(item) && completedFlashcards(item)>=lessonFlashcardTarget(item);
+  if(slot.practice) return lessonQuestionsComplete(item);
   return studyPlanReadingCompleted(item);
 }
 function renderStudyPlanDay(date,items=scheduledLessonsOn(date),dashboard=false) {
@@ -4556,7 +4580,7 @@ function renderStudyPlanDay(date,items=scheduledLessonsOn(date),dashboard=false)
     const minutes = shorter ? Math.ceil(n(source.durationSeconds)/60) || slot.minutes : slot.minutes;
     const range = slot.start>0 || slot.end<n(part?.video.durationSeconds);
     const videoLabel = source ? videoContentLabel(source) : '';
-    const detail = slot.practice ? 'Questões e flashcards'
+    const detail = slot.practice ? 'Questões da aula'
       : !source ? (videoCatalogLoadState==='loading' && slot.videoId ? 'Carregando vídeo' : 'Leitura e resumo')
       : shorter ? 'COFEXPRESS'
       : range ? `${videoLabel} · ${formatVideoTime(slot.start)}–${formatVideoTime(slot.end)}`
@@ -4569,7 +4593,7 @@ function renderStudyPlanDay(date,items=scheduledLessonsOn(date),dashboard=false)
   const target = state.reschedule.dailyMinutes;
   const previousMinutes = previousReview?.minutes || 0;
   const practice = Math.max(0,target-content-previousMinutes);
-  const breakdown = [content&&`${content} min de conteúdo`,entries.length&&`${practice} min de questões e flashcards${previousMinutes?' da aula':''}`,previousMinutes&&`${previousMinutes} min de revisão dos blocos anteriores`].filter(Boolean).join(' · ');
+  const breakdown = [content&&`${content} min de conteúdo`,entries.length&&`${practice} min de questões da aula`,previousMinutes&&`${previousMinutes} min de revisão dos blocos anteriores`].filter(Boolean).join(' · ');
   return `<section class="card study-plan-day"><div class="section-title"><div><h3>Estudo de ${fmtDate(date)}</h3><span class="muted">${breakdown}</span></div></div>${budget}<ul>${rows.join('')}${reviewRow}</ul>${resume}</section>`;
 }
 function upcomingStudyPlanDate(date) {
@@ -4656,12 +4680,15 @@ function scheduleWeekAnchor() {
 function renderScheduleDayPicker() {
   const today=studyDateKey();
   const days=currentWeekDates(scheduleWeekAnchor());
+  const videoSeconds=days.flatMap(plannedStudyEntries).reduce((total,{slot})=>
+    total+(slot.videoId ? n(slot.end)-n(slot.start) : 0),0);
+  const weekLoad=videoSeconds>0 ? `Videoaulas na semana · ${formatStudyHours(Math.ceil(videoSeconds/60)/60)}` : '';
   const labels=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
   const countForDay=day => state.schedule.filter(item => {
     const inBlock=ui.scheduleBlock==='Todos' || ui.scheduleBlock==='Atual' || String(item.block)===String(ui.scheduleBlock);
     return scheduleIncludesDate(item,day) && inBlock;
   }).length;
-  return `<div class="mission-days"><div class="mission-days-head"><div><h3>Aulas por dia</h3><span>Escolha uma data para ver somente as aulas daquele dia</span></div><button class="tiny-btn mission-day-all ${ui.scheduleDay?'':'active'}" type="button" data-schedule-day="" aria-pressed="${!ui.scheduleDay}">Todas as aulas</button></div><div class="mission-week"><button class="mission-week-nav" type="button" data-schedule-week="-7" aria-label="Semana anterior">${iconSvg('previous',{weight:'regular'})}</button>${days.map((day,index)=>{const count=countForDay(day);const selected=ui.scheduleDay===day;const isToday=day===today;return `<button class="mission-day ${selected?'active':''} ${isToday?'today':''}" type="button" data-schedule-day="${day}" aria-pressed="${selected}" aria-label="${labels[index]}, ${fmtDate(day)}: ${count} ${count===1?'aula':'aulas'}"><span>${labels[index]}</span><strong>${day.slice(8,10)}</strong><small>${isToday?'Hoje':`${count} ${count===1?'aula':'aulas'}`}</small></button>`;}).join('')}<button class="mission-week-nav" type="button" data-schedule-week="7" aria-label="Próxima semana">${iconSvg('next',{weight:'regular'})}</button><button class="tiny-btn mission-today-button" type="button" data-schedule-today>${iconSvg('calendar',{weight:'regular'})}<span>Ir para hoje</span></button></div></div>`;
+  return `<div class="mission-days"><div class="mission-days-head"><div><h3>Aulas por dia</h3><span>${escapeHtml(weekLoad || 'Escolha uma data para ver as aulas do dia')}</span></div><button class="tiny-btn mission-day-all ${ui.scheduleDay?'':'active'}" type="button" data-schedule-day="" aria-pressed="${!ui.scheduleDay}">Todas as aulas</button></div><div class="mission-week"><button class="mission-week-nav" type="button" data-schedule-week="-7" aria-label="Semana anterior">${iconSvg('previous',{weight:'regular'})}</button>${days.map((day,index)=>{const count=countForDay(day);const selected=ui.scheduleDay===day;const isToday=day===today;return `<button class="mission-day ${selected?'active':''} ${isToday?'today':''}" type="button" data-schedule-day="${day}" aria-pressed="${selected}" aria-label="${labels[index]}, ${fmtDate(day)}: ${count} ${count===1?'aula':'aulas'}"><span>${labels[index]}</span><strong>${day.slice(8,10)}</strong><small>${isToday?'Hoje':`${count} ${count===1?'aula':'aulas'}`}</small></button>`;}).join('')}<button class="mission-week-nav" type="button" data-schedule-week="7" aria-label="Próxima semana">${iconSvg('next',{weight:'regular'})}</button><button class="tiny-btn mission-today-button" type="button" data-schedule-today>${iconSvg('calendar',{weight:'regular'})}<span>Ir para hoje</span></button></div></div>`;
 }
 function lowQuestionRecallConfidence(value) {
   return n(value)>0 && n(value)<=40;
@@ -4747,7 +4774,7 @@ function dailyStudyAction(date,targets=dailyStudyTargets(date)) {
   }
   const practiceTime = Math.min(remaining,shortMode ? remaining : Math.ceil(practiceRemaining));
   if(practiceTime>0) {
-    const unfinishedQuestions = entries.find(({item})=>completedQuestions(item)<lessonQuestionTarget(item))?.item;
+    const unfinishedQuestions = entries.find(({item})=>!lessonQuestionsComplete(item))?.item;
     if(!unfinishedQuestions) {
       const withFlashcards = entries.find(({item})=>completedFlashcards(item)<lessonFlashcardTarget(item) && canStudyLessonFlashcards(item))?.item;
       if(withFlashcards) return {type:'flashcards',title:withFlashcards.topic,minutes:practiceTime,item:withFlashcards};
@@ -4778,7 +4805,7 @@ function renderDailyStudyBudget(date,{compact=false}={}) {
   const studied = formatDailyStudyTime(targets.snapshot.totalMinutes);
   const initiallyPlanned = formatDailyStudyTime(targets.planned);
   const remaining = formatDailyStudyTime(targets.remaining);
-  const actionLabels = {video:'Assistir trecho',material:'Abrir leitura',questions:'Praticar a aula',flashcards:'Revisar flashcards da aula',previous:'Revisar tema anterior',review:'Revisar agora',mixed:'Fazer questões mistas'};
+  const actionLabels = {video:'Assistir trecho',material:'Abrir leitura',questions:'Praticar a aula',flashcards:'Revisar flashcards da aula (opcional)',previous:'Revisar tema anterior',review:'Revisar agora',mixed:'Fazer questões mistas'};
   const label = next ? actionLabels[next.type] : 'Tempo de estudo concluído';
   return `<div class="daily-budget" data-study-budget-date="${date}"><div class="daily-budget-totals"><div><small>Previsto</small><strong data-budget-planned>${initiallyPlanned}</strong></div><div><small>Realizado</small><strong data-budget-studied>${studied}</strong></div><div><small>${targets.short?'Restante da sessão curta':'Restante'}</small><strong data-budget-remaining>${remaining}</strong></div></div><div class="daily-budget-action"><div><h3>${label}</h3>${next?`<p>${escapeHtml(next.title)} · até ${next.minutes} min</p>`:''}</div><div class="study-plan-actions">${next?`<button ${compact?'':'id="dailyRandomChoice" '}type="button" class="icon-btn primary" data-start-daily-study="${date}">${next.type==='video'?'Retomar':'Começar'}</button>`:''}${!compact&&date===studyDateKey()?`<button type="button" class="tiny-btn" data-short-daily-study="${date}" aria-pressed="${Boolean(targets.short)}">${targets.short?'Voltar ao plano completo':'Sessão de 25 min'}</button>`:''}</div></div></div>`;
 }
@@ -6234,7 +6261,7 @@ function renderPainel() {
 function renderPendencias() {
   const items = state.schedule.filter(x => x.date <= ui.refDate && statusOf(x)!=='Concluído').sort(byPendingBlockOrder);
   const t=totals();
-  document.getElementById('pendencias').innerHTML = `<div class="grid cards">${metric('Aulas pendentes', items.length, `até ${fmtDate(ui.refDate)}`)}${metric('Questões pendentes', Math.round(t.debtQ), 'diferença entre meta e realizado')}${metric('Flashcards pendentes', Math.round(t.debtFC), 'diferença entre meta e realizado')}</div><div class="card"><div class="section-title"><div><h2>Pendências por bloco</h2><div class="muted">A revisão começa pelos blocos mais antigos. Cada aula conclui com vídeo, até 10 questões disponíveis e 10 flashcards.</div></div><input class="input" id="pendDate" type="date" value="${ui.refDate}"></div>${renderPendingLessons(items)}</div>`;
+  document.getElementById('pendencias').innerHTML = `<div class="grid cards">${metric('Aulas pendentes', items.length, `até ${fmtDate(ui.refDate)}`)}${metric('Questões pendentes', Math.round(t.debtQ), 'diferença entre meta e realizado')}</div><div class="card"><div class="section-title"><div><h2>Pendências por bloco</h2><div class="muted">A revisão começa pelos blocos mais antigos. Cada aula conclui com vídeo, até 10 questões disponíveis e 10 flashcards.</div></div><input class="input" id="pendDate" type="date" value="${ui.refDate}"></div>${renderPendingLessons(items)}</div>`;
   document.getElementById('pendDate').onchange = e => { ui.refDate=e.target.value; render(); }; bindScheduleInputs();
 }
 function renderCronograma(resultsOnly=false) {
@@ -6307,7 +6334,7 @@ function renderCronogramaContent(resultsOnly=false) {
   </div>`;
   const missionLabel = selectedBlock==='Todos' ? 'Visão geral' : `Bloco ${selectedBlock}`;
   const plan = state.reschedule || {};
-  const planSummary = plan.version===STUDY_PLAN_VERSION ? `<div class="mission-plan-summary" aria-label="Resumo do cronograma reorganizado"><div><span>Retomada no bloco ${plan.fromBlock}</span><strong>${fmtDate(plan.restartDate)}</strong></div><div><span>Meta por dia útil</span><strong>${formatStudyHours(plan.dailyMinutes/60)}</strong><small>Conteúdo, questões e flashcards</small></div><div><span>Aulas no plano</span><strong>${plan.plannedLessons}</strong></div><div class="mission-plan-finish"><span>Conclusão prevista</span><strong>${fmtDate(plan.plannedFinishDate)||'Concluído'}</strong></div></div>` : '';
+  const planSummary = plan.version===STUDY_PLAN_VERSION ? `<div class="mission-plan-summary" aria-label="Resumo do cronograma reorganizado"><div><span>Retomada no bloco ${plan.fromBlock}</span><strong>${fmtDate(plan.restartDate)}</strong></div><div><span>Meta por dia útil</span><strong>${formatStudyHours(plan.dailyMinutes/60)}</strong><small>Aulas, questões e revisões</small></div><div><span>Aulas no plano</span><strong>${plan.plannedLessons}</strong></div><div class="mission-plan-finish"><span>Conclusão prevista</span><strong>${fmtDate(plan.plannedFinishDate)||'Concluído'}</strong></div></div>` : '';
   document.getElementById('cronograma').innerHTML = `<section class="card mission-card"><div class="mission-header"><div class="mission-heading"><span class="mission-heading-icon">${iconSvg('mission')}</span><div><span class="eyebrow">Plano de estudo</span><h2>Organize seu caminho até o ENAMED</h2><p>${changed ? `Última atividade: <strong>${escapeHtml(changed.topic)}</strong> · ${fmtDate(changed.date)}` : 'Escolha um bloco e avance aula por aula.'}</p></div></div><div class="mission-progress" aria-label="${selectedProgress}% concluído em ${escapeAttr(missionLabel)}"><div><span>${escapeHtml(missionLabel)}</span><strong>${selectedDone}<small>/${selectedItems.length}</small></strong><small>aulas concluídas</small></div><div class="mission-progress-ring" style="--mission-progress:${selectedProgress * 3.6}deg"><span>${selectedProgress}%</span></div></div></div>${planSummary}<div class="mission-blocks"><div class="mission-blocks-head"><div><h3>Blocos do cronograma</h3><span>Selecione para ver apenas as aulas daquele bloco</span></div><div class="mission-legend" aria-label="Legenda dos blocos"><span class="done">Concluído</span><span class="pending">Pendente</span><span class="current">Atual</span></div></div>${renderBlockStrip()}</div>${renderScheduleDayPicker()}${toolbar}</section>${renderPreviousBlockReviewCalendar()}<div class="card schedule-list-card">${resultsMarkup}</div>`;
   bindPreviousBlockReviewCalendar(document.getElementById('cronograma'));
   enhanceScheduleStudyIcons();
@@ -6409,12 +6436,12 @@ function renderPendingLessons(items) {
     const videoDone = scheduleVideoCompleted(item);
     const questionStats = questionStatsForSchedule(item.id);
     const flashcardStats = flashcardStatsForSchedule(item.id);
-    return `<div class="pending-lesson"><div><div class="pending-lesson-title"><button class="schedule-topic-link priority-chip ${priorityClass(item.priority)}" data-open-schedule-questions="${escapeAttr(item.id)}"><strong>B${item.block} · ${escapeHtml(item.topic)}</strong></button></div><div class="muted">${escapeHtml(item.area)} · ${badgeStatus(statusOf(item))}</div></div><div class="pending-lesson-actions"><button class="pending-action ${videoDone?'done':''}" data-toggle-schedule-video="${escapeAttr(item.id)}" ${videoAvailable?'':'disabled'} title="Marcar videoaula como assistida"><span class="pending-symbol">▶</span><small>${videoDone?'vista':'vídeo'}</small></button><button class="pending-action" data-open-schedule-questions="${escapeAttr(item.id)}" title="Abrir questões desta aula"><span class="pending-symbol">Q</span><small>${questionStats.done}/${lessonQuestionTarget(item)}</small></button><button class="pending-action" data-open-schedule-flashcards="${escapeAttr(item.id)}" title="Abrir flashcards desta aula"><span class="pending-symbol">▤</span><small>${flashcardStats.reviews}/${lessonFlashcardTarget(item)}</small></button></div></div>`;
+    return `<div class="pending-lesson"><div><div class="pending-lesson-title"><button class="schedule-topic-link priority-chip ${priorityClass(item.priority)}" data-open-schedule-questions="${escapeAttr(item.id)}"><strong>B${item.block} · ${escapeHtml(item.topic)}</strong></button></div><div class="muted">${escapeHtml(item.area)} · ${badgeStatus(statusOf(item))}</div></div><div class="pending-lesson-actions"><button class="pending-action ${videoDone?'done':''}" data-toggle-schedule-video="${escapeAttr(item.id)}" ${videoAvailable?'':'disabled'} title="Marcar videoaula como assistida"><span class="pending-symbol">▶</span><small>${videoDone?'vista':'vídeo'}</small></button><button class="pending-action" data-open-schedule-questions="${escapeAttr(item.id)}" title="Abrir questões desta aula"><span class="pending-symbol">Q</span><small>${questionStats.done}/${lessonQuestionTarget(item)}</small></button><button class="pending-action" data-open-schedule-flashcards="${escapeAttr(item.id)}" title="Abrir flashcards desta aula"><span class="pending-symbol">▤</span><small>${flashcardStats.reviews} rev.</small></button></div></div>`;
   }).join('')}</div>`;
 }
 function renderScheduleTable(rows, editable=false) {
   if(!rows.length) return '<div class="empty">Nada para mostrar aqui.</div>';
-  return `<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Data</th><th>Bloco</th><th>Tema</th><th>Área</th><th>Status</th><th class="num">Questões</th><th class="num">Banco</th><th class="num">Flashcards</th><th class="num">Horas</th><th class="num">Progresso</th><th>Anotações</th></tr></thead><tbody>${rows.map(x => { const bank=questionStatsForSchedule(x.id); const cards=flashcardStatsForSchedule(x.id); const videoCount=plannedVideoCountForSchedule(x); const videoDone=scheduleVideoCompleted(x); const selected=x.id===ui.scheduleSelectedId; return `<tr data-schedule-row="${escapeAttr(x.id)}" class="${x.starred?'schedule-starred-row ':''}${selected?'schedule-selected-row':''}" aria-selected="${selected}"><td class="schedule-date-cell">${renderScheduleTableDate(x)}</td><td class="schedule-block-cell">${x.block ?? ''}</td><td class="schedule-topic-cell"><div class="schedule-topic-line">${editable?`<button type="button" class="schedule-star-toggle ${x.starred?'active':''}" data-toggle-schedule-star="${escapeAttr(x.id)}" aria-pressed="${Boolean(x.starred)}" title="${x.starred?'Remover estrela':'Marcar aula com estrela'}" aria-label="${x.starred?'Remover estrela de':'Marcar com estrela'} ${escapeAttr(x.topic)}">${x.starred?'★':'☆'}</button>`:''}<button class="schedule-topic-link priority-chip ${priorityClass(x.priority)}" data-select-schedule-lesson="${escapeAttr(x.id)}" aria-pressed="${selected}"><strong>${escapeHtml(x.topic)}</strong>${selected?'<small class="schedule-selected-label">Selecionada</small>':''}</button>${videoCount?` <button class="tiny-btn" data-open-schedule-videos="${escapeAttr(x.id)}" title="Abrir videoaula">▶</button><button class="tiny-btn" data-toggle-schedule-video="${escapeAttr(x.id)}" title="Marcar videoaula como vista">${videoDone?'Vídeo ✓':'Vídeo'}</button>`:''}</div><div class="schedule-meta muted">Meta: ${lessonQuestionTarget(x)} questões · ${lessonFlashcardTarget(x)} flashcards${scheduleContentEstimate(x)}${videoCount?` · ${videoCount} vídeo${videoCount===1?'':'s'}`:''}</div></td><td>${escapeHtml(x.area)}</td><td data-schedule-status>${badgeStatus(statusOf(x))}</td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="q" type="number" min="0" step="1" value="${completedQuestions(x)}"><div class="auto-progress">Banco ${bank.done}${n(x.manualQ) ? ` · manual ${n(x.manualQ)}` : ''}</div></td><td class="num"><button class="tiny-btn" data-open-schedule-questions="${escapeAttr(x.id)}">Abrir</button><div class="bank-result"><strong>${bank.done}</strong> feitas<br>${bank.correct} certas · ${bank.done?pct(bank.rate):'-'}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="fc" type="number" min="0" step="1" value="${n(x.manualFC)+cards.reviews}"><div class="auto-progress">Revisões ${cards.reviews}${n(x.manualFC) ? ` · manual ${n(x.manualFC)}` : ''}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="hours" type="number" min="0" step="0.25" value="${n(x.hours)}"></td><td class="num" data-schedule-progress>${pct(progressOf(x))}</td><td><input class="notes-input" data-id="${x.id}" data-field="notes" value="${escapeAttr(x.notes)}"></td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Data</th><th>Bloco</th><th>Tema</th><th>Área</th><th>Status</th><th class="num">Questões</th><th class="num">Banco</th><th class="num">Flashcards revisados</th><th class="num">Horas</th><th class="num">Progresso</th><th>Anotações</th></tr></thead><tbody>${rows.map(x => { const bank=questionStatsForSchedule(x.id); const cards=flashcardStatsForSchedule(x.id); const videoCount=plannedVideoCountForSchedule(x); const videoDone=scheduleVideoCompleted(x); const selected=x.id===ui.scheduleSelectedId; return `<tr data-schedule-row="${escapeAttr(x.id)}" class="${x.starred?'schedule-starred-row ':''}${selected?'schedule-selected-row':''}" aria-selected="${selected}"><td class="schedule-date-cell">${renderScheduleTableDate(x)}</td><td class="schedule-block-cell">${x.block ?? ''}</td><td class="schedule-topic-cell"><div class="schedule-topic-line">${editable?`<button type="button" class="schedule-star-toggle ${x.starred?'active':''}" data-toggle-schedule-star="${escapeAttr(x.id)}" aria-pressed="${Boolean(x.starred)}" title="${x.starred?'Remover estrela':'Marcar aula com estrela'}" aria-label="${x.starred?'Remover estrela de':'Marcar com estrela'} ${escapeAttr(x.topic)}">${x.starred?'★':'☆'}</button>`:''}<button class="schedule-topic-link priority-chip ${priorityClass(x.priority)}" data-select-schedule-lesson="${escapeAttr(x.id)}" aria-pressed="${selected}"><strong>${escapeHtml(x.topic)}</strong>${selected?'<small class="schedule-selected-label">Selecionada</small>':''}</button>${videoCount?` <button class="tiny-btn" data-open-schedule-videos="${escapeAttr(x.id)}" title="Abrir videoaula">▶</button><button class="tiny-btn" data-toggle-schedule-video="${escapeAttr(x.id)}" title="Marcar videoaula como vista">${videoDone?'Vídeo ✓':'Vídeo'}</button>`:''}</div><div class="schedule-meta muted">Meta: ${lessonQuestionTarget(x)} questões${scheduleContentEstimate(x)}${videoCount?` · ${videoCount} vídeo${videoCount===1?'':'s'}`:''}</div></td><td>${escapeHtml(x.area)}</td><td data-schedule-status>${badgeStatus(statusOf(x))}</td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="q" type="number" min="0" step="1" value="${completedQuestions(x)}"><div class="auto-progress">Banco ${bank.done}${n(x.manualQ) ? ` · manual ${n(x.manualQ)}` : ''}</div></td><td class="num"><button class="tiny-btn" data-open-schedule-questions="${escapeAttr(x.id)}">Abrir</button><div class="bank-result"><strong>${bank.done}</strong> feitas<br>${bank.correct} certas · ${bank.done?pct(bank.rate):'-'}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="fc" type="number" min="0" step="1" value="${n(x.manualFC)+cards.reviews}"><div class="auto-progress">Revisões ${cards.reviews}${n(x.manualFC) ? ` · manual ${n(x.manualFC)}` : ''}</div></td><td class="num"><input class="mini-input" data-id="${x.id}" data-field="hours" type="number" min="0" step="0.25" value="${n(x.hours)}"></td><td class="num" data-schedule-progress>${pct(progressOf(x))}</td><td><input class="notes-input" data-id="${x.id}" data-field="notes" value="${escapeAttr(x.notes)}"></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function scheduleTableDate(item) {
   if(ui.tab!=='cronograma') return item.date;
@@ -6529,14 +6556,13 @@ function enhanceScheduleStudyIcons() {
     const videoDone=scheduleVideoCompleted(item);
     const questionDone=completedQuestions(item)>=lessonQuestionTarget(item);
     const questionBankRemaining=Math.max(0,n(availableQuestionsForLesson(item))-questionStatsForSchedule(item.id).done);
-    const flashcardDone=completedFlashcards(item)>=lessonFlashcardTarget(item);
     const icons=document.createElement('span');
     icons.className='schedule-study-icons';
     const videoUnavailableLabel=videoAvailability.state==='loading' ? 'Carregando vínculo da videoaula' : videoAvailability.state==='error' ? 'Catálogo de videoaulas indisponível' : 'Videoaula ainda não disponível';
     const videoIcon=videoAvailability.available
       ? `<button class="schedule-study-icon ${stateClass(videoDone)}" data-open-schedule-videos="${escapeAttr(item.id)}" title="${videoDone?'Videoaula concluída':'Videoaula pendente'}" aria-label="Videoaula">${iconSvg('play')}</button>`
       : `<button class="schedule-study-icon video-unavailable ${videoAvailability.state}" type="button" disabled title="${escapeAttr(videoUnavailableLabel)}" aria-label="${escapeAttr(videoUnavailableLabel)}">${iconSvg('play')}</button>`;
-    icons.innerHTML=`${videoIcon}<button class="schedule-study-icon ${stateClass(questionDone)} ${questionDone&&questionBankRemaining?'has-extra':''}" data-open-schedule-questions="${escapeAttr(item.id)}" title="${questionDone&&questionBankRemaining?`Meta concluída · ${questionBankRemaining} questões extras disponíveis`:`${completedQuestions(item)}/${lessonQuestionTarget(item)} questões`}" aria-label="Questões${questionDone&&questionBankRemaining?`, ${questionBankRemaining} extras disponíveis`:''}">${iconSvg('brain')}${questionDone&&questionBankRemaining?`<small>+${questionBankRemaining}</small>`:''}</button><button class="schedule-study-icon ${stateClass(flashcardDone)}" data-open-schedule-flashcards="${escapeAttr(item.id)}" title="${completedFlashcards(item)}/${lessonFlashcardTarget(item)} flashcards" aria-label="Flashcards">${iconSvg('cards')}</button>`;
+    icons.innerHTML=`${videoIcon}<button class="schedule-study-icon ${stateClass(questionDone)} ${questionDone&&questionBankRemaining?'has-extra':''}" data-open-schedule-questions="${escapeAttr(item.id)}" title="${questionDone&&questionBankRemaining?`Meta concluída · ${questionBankRemaining} questões extras disponíveis`:`${completedQuestions(item)}/${lessonQuestionTarget(item)} questões`}" aria-label="Questões${questionDone&&questionBankRemaining?`, ${questionBankRemaining} extras disponíveis`:''}">${iconSvg('brain')}${questionDone&&questionBankRemaining?`<small>+${questionBankRemaining}</small>`:''}</button><button class="schedule-study-icon ${completedFlashcards(item)>0?'done':'future'}" data-open-schedule-flashcards="${escapeAttr(item.id)}" title="Flashcards opcionais · ${completedFlashcards(item)} revisados" aria-label="Flashcards">${iconSvg('cards')}</button>`;
     topicLine.append(icons);
   });
 }
@@ -7734,7 +7760,7 @@ function renderAreaCharts() {
 }
 function renderAreas() {
   const areas=areaStats();
-  document.getElementById('areas').innerHTML = `<div class="grid three">${areas.slice(0,3).map(a=>metric(a.area,pct(a.progress),`${a.done} de ${a.total} concluídas`)).join('')}</div><div class="card"><div class="section-title"><h2>Pendências por área</h2></div><div class="table-wrap"><table><thead><tr><th>Área</th><th class="num">Aulas pendentes</th><th class="num">Questões</th><th class="num">Flashcards</th><th class="num">Horas</th></tr></thead><tbody>${areas.map(a=>`<tr><td><strong>${escapeHtml(a.area)}</strong></td><td class="num">${a.total-a.done}</td><td class="num">${Math.round(a.debtQ)}</td><td class="num">${Math.round(a.debtFC)}</td><td class="num">${a.hours.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div><div class="card"><div class="section-title"><h2>Desempenho por área</h2></div>${areas.map(areaLine).join('')}</div>${renderAreaCharts()}`;
+  document.getElementById('areas').innerHTML = `<div class="grid three">${areas.slice(0,3).map(a=>metric(a.area,pct(a.progress),`${a.done} de ${a.total} concluídas`)).join('')}</div><div class="card"><div class="section-title"><h2>Pendências por área</h2></div><div class="table-wrap"><table><thead><tr><th>Área</th><th class="num">Aulas pendentes</th><th class="num">Questões</th><th class="num">Flashcards revisados</th><th class="num">Horas</th></tr></thead><tbody>${areas.map(a=>`<tr><td><strong>${escapeHtml(a.area)}</strong></td><td class="num">${a.total-a.done}</td><td class="num">${Math.round(a.debtQ)}</td><td class="num">${Math.round(a.fc)}</td><td class="num">${a.hours.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div><div class="card"><div class="section-title"><h2>Desempenho por área</h2></div>${areas.map(areaLine).join('')}</div>${renderAreaCharts()}`;
   document.getElementById('areaChartMetric').onchange = event => { ui.areaChartMetric=event.target.value; renderAreas(); };
   document.querySelectorAll('[data-area-chart-week-nav]').forEach(button=>button.onclick=()=>{ ui.areaChartWeekOffset=Math.min(0,(ui.areaChartWeekOffset||0)+Number(button.dataset.areaChartWeekNav)); renderAreas(); });
 }
@@ -9162,8 +9188,7 @@ function renderLessonFlashcardPanel(schedule) {
   const count = flashcardStatsForSchedule(schedule.id).cards;
   const editable = linked.some(card => !card.staticPackage);
   const due = linked.filter(card => flashcardProgress(card).reviews > 0 && isFlashcardDue(card)).length;
-  const target = lessonFlashcardTarget(schedule);
-  return `<div class="flashcard-editor lesson-flashcard-panel"><div class="section-title"><div><h3>Flashcards desta aula</h3><div class="muted">${count} ${count===1?'card vinculado':'cards vinculados'} · ${due} para revisar hoje · meta ${target}</div></div><div class="lesson-flashcard-actions"><button class="tiny-btn primary" data-lesson-fc-review="${escapeAttr(schedule.id)}">Revisar</button><button class="tiny-btn" data-lesson-fc-import="${escapeAttr(schedule.id)}" title="Importar um arquivo do Anki direto para esta aula">Importar para esta aula</button>${editable?`<button class="tiny-btn danger" data-lesson-fc-clear="${escapeAttr(schedule.id)}">Excluir cards editáveis</button>`:''}</div></div><input class="hidden" id="lessonFlashcardImportFile" type="file" accept=".tsv,.txt,.csv"></div>`;
+  return `<div class="flashcard-editor lesson-flashcard-panel"><div class="section-title"><div><h3>Flashcards desta aula</h3><div class="muted">${count} ${count===1?'card vinculado':'cards vinculados'} · ${due} para revisar hoje</div></div><div class="lesson-flashcard-actions"><button class="tiny-btn primary" data-lesson-fc-review="${escapeAttr(schedule.id)}">Revisar</button><button class="tiny-btn" data-lesson-fc-import="${escapeAttr(schedule.id)}" title="Importar um arquivo do Anki direto para esta aula">Importar para esta aula</button>${editable?`<button class="tiny-btn danger" data-lesson-fc-clear="${escapeAttr(schedule.id)}">Excluir cards editáveis</button>`:''}</div></div><input class="hidden" id="lessonFlashcardImportFile" type="file" accept=".tsv,.txt,.csv"></div>`;
 }
 // Onde mora cada card, para o editor saber qual handler de edição usar.
 function flashcardEditorSourceAttr(card) {
