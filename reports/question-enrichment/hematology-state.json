@@ -93,10 +93,10 @@
     },
     "anki-hematologia-anemia-associada-a-condicoes-nao-hematologicas-e3c5924360e7138e": {
       "number": "1013g",
-      "status": "low_confidence",
-      "attempts": 2,
-      "lastAttemptAt": "2026-10-12T15:37:39.236Z",
-      "nextAttemptAt": "2026-12-11T15:37:39.236Z",
+      "status": "not_found",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-11T23:40:36.260Z",
+      "nextAttemptAt": "2027-01-01T23:40:36.260Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -4894,9 +4894,9 @@
     "anki-hematologia-hemostasia-ii-doencas-hemostaticas-0d7f8e8605d3628c": {
       "number": "1059c",
       "status": "not_found",
-      "attempts": 4,
-      "lastAttemptAt": "2026-11-12T23:41:32.025Z",
-      "nextAttemptAt": "2026-12-10T23:41:32.025Z",
+      "attempts": 5,
+      "lastAttemptAt": "2026-12-11T23:40:41.897Z",
+      "nextAttemptAt": "2027-01-10T23:40:41.897Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -5083,10 +5083,10 @@
     },
     "anki-hematologia-hemostasia-ii-doencas-hemostaticas-d8ed8c1eadfc2aac": {
       "number": "1078c",
-      "status": "low_confidence",
-      "attempts": 2,
-      "lastAttemptAt": "2026-10-11T13:00:08.701Z",
-      "nextAttemptAt": "2026-12-10T13:00:08.701Z",
+      "status": "not_found",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-11T23:40:47.506Z",
+      "nextAttemptAt": "2027-01-01T23:40:47.506Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -5553,20 +5553,20 @@
     },
     "anki-hematologia-introducao-ao-estudo-das-anemias-a62aec136f9a1cdc": {
       "number": "1025a",
-      "status": "low_confidence",
-      "attempts": 1,
-      "lastAttemptAt": "2026-10-12T15:37:45.424Z",
-      "nextAttemptAt": "2026-12-11T15:37:45.424Z",
+      "status": "not_found",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-11T23:40:53.165Z",
+      "nextAttemptAt": "2026-12-25T23:40:53.165Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
     },
     "anki-hematologia-introducao-ao-estudo-das-anemias-fea505edca4f9803": {
       "number": "1026a",
-      "status": "low_confidence",
-      "attempts": 1,
-      "lastAttemptAt": "2026-10-12T15:37:52.141Z",
-      "nextAttemptAt": "2026-12-11T15:37:52.141Z",
+      "status": "not_found",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-11T23:40:58.771Z",
+      "nextAttemptAt": "2026-12-25T23:40:58.771Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -6644,9 +6644,9 @@
     "anki-hematologia-leucemias-agudas-456a0683f7f87fef": {
       "number": "1044h",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-11-18T15:46:44.121Z",
-      "nextAttemptAt": "2026-12-09T15:46:44.121Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-11T23:41:04.359Z",
+      "nextAttemptAt": "2027-01-08T23:41:04.359Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8172,5 +8172,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-10T22:59:09.595Z"
+  "updatedAt": "2026-12-11T23:41:04.359Z"
 }
