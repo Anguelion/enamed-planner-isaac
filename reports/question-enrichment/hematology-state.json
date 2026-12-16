@@ -483,10 +483,10 @@
     },
     "anki-hematologia-anemias-hemoliticas-dd8e9d70b5d20db7": {
       "number": "1031f",
-      "status": "low_confidence",
-      "attempts": 2,
-      "lastAttemptAt": "2026-10-15T11:38:19.795Z",
-      "nextAttemptAt": "2026-12-14T11:38:19.795Z",
+      "status": "not_found",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-16T17:22:04.005Z",
+      "nextAttemptAt": "2027-01-06T17:22:04.005Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -543,20 +543,20 @@
     },
     "anki-hematologia-anemias-hemoliticas-6f7afbfcdee60964": {
       "number": "1037f",
-      "status": "low_confidence",
-      "attempts": 2,
-      "lastAttemptAt": "2026-10-15T21:29:24.239Z",
-      "nextAttemptAt": "2026-12-14T21:29:24.239Z",
+      "status": "not_found",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-16T17:22:09.420Z",
+      "nextAttemptAt": "2027-01-06T17:22:09.420Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
     },
     "anki-hematologia-anemias-hemoliticas-200bedb389607867": {
       "number": "1038f",
-      "status": "low_confidence",
-      "attempts": 2,
-      "lastAttemptAt": "2026-10-15T21:29:30.802Z",
-      "nextAttemptAt": "2026-12-14T21:29:30.802Z",
+      "status": "not_found",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-16T17:22:14.817Z",
+      "nextAttemptAt": "2027-01-06T17:22:14.817Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -7514,9 +7514,9 @@
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-357ac81f8c40fb48": {
       "number": "1031i",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-20T15:34:01.869Z",
-      "nextAttemptAt": "2026-12-04T15:34:01.869Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-16T17:22:20.193Z",
+      "nextAttemptAt": "2027-01-06T17:22:20.193Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -7524,9 +7524,9 @@
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-d0ef26fd46d073ec": {
       "number": "1032i",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-20T15:34:07.064Z",
-      "nextAttemptAt": "2026-12-04T15:34:07.064Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-16T17:22:25.613Z",
+      "nextAttemptAt": "2027-01-06T17:22:25.613Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -7534,9 +7534,9 @@
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-db2c1b27574e6b27": {
       "number": "1033i",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-21T14:45:06.845Z",
-      "nextAttemptAt": "2026-12-05T14:45:06.845Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-16T17:22:31.056Z",
+      "nextAttemptAt": "2027-01-06T17:22:31.056Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8172,5 +8172,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-13T21:51:42.871Z"
+  "updatedAt": "2026-12-16T17:22:31.056Z"
 }
