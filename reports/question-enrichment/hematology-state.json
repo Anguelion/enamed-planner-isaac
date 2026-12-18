@@ -7653,63 +7653,63 @@
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-adc16e8df151c6fd": {
       "number": "1045i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-22T14:41:21.641Z",
-      "nextAttemptAt": "2026-12-06T14:41:21.641Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-18T12:56:16.890Z",
+      "nextAttemptAt": "2027-01-08T12:56:16.890Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-com-sindrome55447a5cd1/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-ea299841831cf7bd": {
       "number": "1046i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-22T23:38:57.687Z",
-      "nextAttemptAt": "2026-12-06T23:38:57.687Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-18T12:56:22.837Z",
+      "nextAttemptAt": "2027-01-08T12:56:22.837Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/estudo-retrospectivo3696c364d5/",
+      "localAnswer": "B",
+      "remoteAnswer": "B"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-9d209e8a40ae92eb": {
       "number": "1047i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-22T23:39:02.997Z",
-      "nextAttemptAt": "2026-12-06T23:39:02.997Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-18T12:56:28.515Z",
+      "nextAttemptAt": "2027-01-08T12:56:28.515Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente-com-65-anos79818b3eeb/",
+      "localAnswer": "B",
+      "remoteAnswer": "B"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-d24eeae07edb008b": {
       "number": "1048i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-22T23:39:08.263Z",
-      "nextAttemptAt": "2026-12-06T23:39:08.263Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-18T12:56:34.612Z",
+      "nextAttemptAt": "2027-01-08T12:56:34.612Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-72-anos-idade84c1658116/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-7087c08de9036b94": {
       "number": "1049i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-22T23:39:13.455Z",
-      "nextAttemptAt": "2026-12-06T23:39:13.455Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-18T12:56:40.284Z",
+      "nextAttemptAt": "2027-01-08T12:56:40.284Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-39-anos80e1b9b156/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-b1cd88d32464e818": {
       "number": "1050i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-22T23:39:18.676Z",
-      "nextAttemptAt": "2026-12-06T23:39:18.676Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-18T12:56:46.129Z",
+      "nextAttemptAt": "2027-01-08T12:56:46.129Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Doenc-Hodgkin-coloque71901ae0cc/",
+      "localAnswer": "B",
+      "remoteAnswer": "B"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-ead823e81673a4de": {
       "number": "1051i",
@@ -8172,5 +8172,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-17T22:12:51.660Z"
+  "updatedAt": "2026-12-18T12:56:46.129Z"
 }
