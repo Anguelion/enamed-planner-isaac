@@ -1,183 +1,58 @@
 {
-  "generatedAt": "2026-12-18T12:56:15.902Z",
+  "generatedAt": "2026-12-18T22:07:38.168Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
   "inspected": 6,
-  "changed": 6,
+  "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-adc16e8df151c6fd",
-      "number": "1045i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-com-sindrome55447a5cd1/",
-      "sourceQuestionId": "4000000900",
-      "matchedAt": "2026-12-18T12:56:16.890Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Reumatologia",
-        "Doenças autoimunes do tecido conjuntivo",
-        "Síndrome de Sjögren",
-        "Manifestações clínicas"
-      ],
-      "comment": "Gabarito confirmado: D. Assunto: Manifestações clínicas. Conduta/resposta: Linfoma",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/paciente-com-sindrome55447a5cd1/"
-      ]
+      "id": "anki-hematologia-gamopatias-monoclonais-ca5813d9c6d432a6",
+      "number": "1025j",
+      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-ea299841831cf7bd",
-      "number": "1046i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-ead823e81673a4de",
+      "number": "1051i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/estudo-retrospectivo3696c364d5/",
-      "sourceQuestionId": "4000000793",
-      "matchedAt": "2026-12-18T12:56:22.836Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "B",
-      "remoteAnswer": "B",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Linfomas",
-        "Introdução aos linfomas"
-      ],
-      "comment": "Gabarito confirmado: B. Assunto: Introdução aos linfomas. Conduta/resposta: É mais frequente quando a localização for supraclavicular.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/estudo-retrospectivo3696c364d5/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-9d209e8a40ae92eb",
-      "number": "1047i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-b8903e5e10c34ede",
+      "number": "1052i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente-com-65-anos79818b3eeb/",
-      "sourceQuestionId": "4000128338",
-      "matchedAt": "2026-12-18T12:56:28.515Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "B",
-      "remoteAnswer": "B",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Linfomas",
-        "Linfoma de Hodgkin (LH)"
-      ],
-      "comment": "Gabarito confirmado: B. Assunto: Linfoma de Hodgkin (LH). Conduta/resposta: Linfoma de Hodgkin",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/Paciente-com-65-anos79818b3eeb/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-d24eeae07edb008b",
-      "number": "1048i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-8a5606b1e1e96a62",
+      "number": "1054i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-72-anos-idade84c1658116/",
-      "sourceQuestionId": "4000117654",
-      "matchedAt": "2026-12-18T12:56:34.611Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Mielodisplasias e mieloproliferações: outras alterações da medula óssea",
-        "Doenças mieloproliferativas crônicas",
-        "Mielofibrose primária (MF)"
-      ],
-      "comment": "Gabarito confirmado: D. Assunto: Mielofibrose primária (MF). Conduta/resposta: Mielofibrose.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/paciente-72-anos-idade84c1658116/",
-        "https://med.estrategia.com/public/questoes/paciente-72-anos-idade91cf236f05/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-7087c08de9036b94",
-      "number": "1049i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-c4177d50dee6635f",
+      "number": "1055i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-39-anos80e1b9b156/",
-      "sourceQuestionId": "4000099604",
-      "matchedAt": "2026-12-18T12:56:40.284Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Leucemias",
-        "Leucemias crônicas",
-        "Leucemia mieloide crônica (LMC)",
-        "Diagnóstico da leucemia mieloide crônica (LMC)"
-      ],
-      "comment": "Gabarito confirmado: D. Assunto: Diagnóstico da leucemia mieloide crônica (LMC). Conduta/resposta: O diagnóstico de Leucemia Mieloide Crônica (LMC) deve ser considerado; o próximo passo seria a pesquisa do cromossomo Philadelphia ou da mutação bcr-abl;",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/paciente-39-anos80e1b9b156/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-b1cd88d32464e818",
-      "number": "1050i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-e86cb863db235a04",
+      "number": "1056i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Doenc-Hodgkin-coloque71901ae0cc/",
-      "sourceQuestionId": "4000067039",
-      "matchedAt": "2026-12-18T12:56:46.129Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "B",
-      "remoteAnswer": "B",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Linfomas",
-        "Linfoma de Hodgkin (LH)"
-      ],
-      "comment": "Gabarito confirmado: B. Assunto: Linfoma de Hodgkin (LH). Conduta/resposta: (V) (V) (V) (F) (V)",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/Doenc-Hodgkin-coloque71901ae0cc/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     }
   ]
 }
