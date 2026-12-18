@@ -116,12 +116,12 @@ const INITIAL_ROUTE = PlannerUX?.parseRoute(window.location.hash) || {tab:''};
 const LESSON_MIN_QUESTIONS = 10;
 const LESSON_MIN_FLASHCARDS = 10;
 const DAILY_STUDY_MINUTE_OPTIONS = [10, 25, 45, 90, 120];
-const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3','block12-duration-2026-12-07-v4','block12-duration-2026-12-10-v5'];
-const STUDY_PLAN_VERSION = 'block12-duration-2026-12-11-v6';
+const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3','block12-duration-2026-12-07-v4','block12-duration-2026-12-10-v5','block12-duration-2026-12-11-v6'];
+const STUDY_PLAN_VERSION = 'block12-duration-2026-12-15-v7';
 const STUDY_PLAN_START_BLOCK = 12;
-const STUDY_PLAN_START_DATE = '2026-12-11';
+const STUDY_PLAN_START_DATE = '2026-12-15';
 const STUDY_PLAN_DAILY_MINUTES = 120;
-const STUDY_PLAN_CONTENT_MINUTES = 90;
+const STUDY_PLAN_CONTENT_MINUTES = 100;
 const STUDY_PLAN_PRACTICE_MINUTES = 20;
 const STUDY_PLAN_BREAK_DATES = ['2026-11-20','2026-12-25','2027-01-01','2027-04-21'];
 const PREVIOUS_REVIEW_QUESTION_BLOCK = {'9:9':8};
@@ -650,7 +650,7 @@ function buildStudyPlan(lessons, partsForLesson, restartDate, breakDates) {
         return {videoId:video.id,start,end,minutes:Math.ceil((end-start)/60)};
       });
     });
-    if(!slots.length) slots.push({minutes:65});
+    if(!slots.length) slots.push({minutes:STUDY_PLAN_READINGS[`${item.block}:${item.lessonOrder}`] ? 30 : 65});
     return slots.map(slot=>({id:item.id,slot}));
   });
 
@@ -659,13 +659,11 @@ function buildStudyPlan(lessons, partsForLesson, restartDate, breakDates) {
   const choices = new Array(entries.length+1);
   choices[entries.length]={days:0,load:0};
   for(let start=entries.length-1;start>=0;start--) {
-    const ids=new Set();
     let minutes=0;
     for(let end=start;end<entries.length;end++) {
-      const {id,slot}=entries[end];
-      ids.add(id);
+      const {slot}=entries[end];
       minutes+=slot.minutes;
-      if(ids.size>2 || minutes>STUDY_PLAN_CONTENT_MINUTES) break;
+      if(minutes>STUDY_PLAN_CONTENT_MINUTES) break;
       const tail=choices[end+1];
       const days=tail.days+1;
       const load=tail.load+minutes*minutes;
@@ -734,16 +732,6 @@ function ensureDurationStudyPlan() {
   }
   const previousReviewDates = {};
   const previousReviews = previousBlockReviewSchedule();
-  const completedReviewDates = new Set(previousReviews.filter(review=>review.done).map(review=>review.date));
-  let reviewDate = effectiveFrom;
-  for(const review of previousReviews) {
-    if(review.done) previousReviewDates[review.key]=review.date;
-    else {
-      while(completedReviewDates.has(reviewDate)) reviewDate=nextStudyPlanDate(addDays(reviewDate,1));
-      previousReviewDates[review.key]=reviewDate;
-      reviewDate=nextStudyPlanDate(addDays(reviewDate,1));
-    }
-  }
   const partsByLesson = new Map();
   const preservedByLesson = new Map();
   const lessons = ordered.filter(item => {
@@ -781,6 +769,26 @@ function ensureDurationStudyPlan() {
     return true;
   });
   const {slotsByLesson,finishDate} = buildStudyPlan(lessons,item => partsByLesson.get(item.id),effectiveFrom,STUDY_PLAN_BREAK_DATES);
+  const reviewBlockedDates = new Set(previousReviews.filter(review=>review.done).map(review=>review.date));
+  const contentByDate = new Map();
+  for(const slots of slotsByLesson.values()) {
+    for(const slot of slots) {
+      if(!slot.practice) contentByDate.set(slot.date,(contentByDate.get(slot.date)||0)+slot.minutes);
+    }
+  }
+  for(const [date,minutes] of contentByDate) {
+    if(minutes+STUDY_PLAN_PRACTICE_MINUTES+10>STUDY_PLAN_DAILY_MINUTES) reviewBlockedDates.add(date);
+  }
+  let reviewDate=effectiveFrom;
+  for(const review of previousReviews) {
+    if(review.done) {
+      previousReviewDates[review.key]=review.date;
+      continue;
+    }
+    while(reviewBlockedDates.has(reviewDate)) reviewDate=nextStudyPlanDate(addDays(reviewDate,1));
+    previousReviewDates[review.key]=reviewDate;
+    reviewDate=nextStudyPlanDate(addDays(reviewDate,1));
+  }
   let plannedLessons = 0;
   let lastPreservedDate = '';
   ordered.forEach(item => {
@@ -810,7 +818,7 @@ function ensureDurationStudyPlan() {
     eligibleLessons:ordered.length,
     weekdaysOnly:true,
     studyBreakDates:[...STUDY_PLAN_BREAK_DATES],
-    method:'Aulas na ordem oficial, com cargas diárias equilibradas pela duração. Até 90 minutos de conteúdo por dia útil, ao menos 20 minutos para questões e 10 a 15 minutos de revisão nos dias programados.'
+    method:'Aulas na ordem oficial, com até 100 minutos de conteúdo por dia útil e ao menos 20 minutos para questões do curso. Revisões dos blocos anteriores entram nos dias com tempo disponível.'
   };
   state.schedulePlanVersion = STUDY_PLAN_VERSION;
   state.dashboardSettings ||= {};
@@ -1197,6 +1205,12 @@ function applyOfficialSchedule() {
   saveStateOnly();
   return true;
 }
+function isCourseQuestion(question) {
+  const block=String(question?.collectionBlock ?? '');
+  return /^(?:[1-9]|[12]\d|30)$/.test(block)
+    && !question.personalImport
+    && !/^quest(?:ões|oes) complementares\b/i.test(String(question.source||'').trim());
+}
 function questionMatchesSchedule(question, item) {
   if(!question || !item) return false;
   // scheduleId é um vínculo editorial explícito. Ele também pode apontar para
@@ -1294,7 +1308,7 @@ function ensureQuestionStatsIndex() {
       : entries.find(entry => candidates.includes(entry.topic))?.item
         || entries.find(entry => candidates.some(candidate => candidate.length >= 12 && (entry.topic.includes(candidate) || candidate.includes(entry.topic))))?.item;
     if(!lesson) return;
-    if(buildAvailability) renderCache.questionAvailability.set(lesson.id, n(renderCache.questionAvailability.get(lesson.id)) + 1);
+    if(buildAvailability && isCourseQuestion(question)) renderCache.questionAvailability.set(lesson.id, n(renderCache.questionAvailability.get(lesson.id)) + 1);
     if(!buildStats || !result?.answeredAt) return;
     const stats = renderCache.questionStats.get(lesson.id) || { done:0, correct:0, rate:0 };
     stats.done += 1;
@@ -2998,7 +3012,7 @@ async function loadLocalQuestionBank({initialOnly=false,preferredBlock=''}={}) {
     .map(block => window.ENAMED_LOCAL_QUESTION_BANK?.[block.block]?.questions || [])
     .flat();
   ensureImportedQuestions();
-  const imported = state.importedQuestions.map(normalizeQuestionRecord);
+  const imported = state.importedQuestions.map(question=>normalizeQuestionRecord({...question,personalImport:true}));
   if(blocks.length || imported.length) {
     const normalized=[...blocks.map(normalizeQuestionRecord), ...imported];
     const invalid=normalized.filter(question=>PlannerUX?.validateQuestionRecord?.(question)?.valid === false);
@@ -3019,7 +3033,8 @@ function deduplicateQuestions(records) {
     const key = questionDuplicateKey(question);
     if(!question.stem || !unique.has(key)) { unique.set(key, question); return; }
     const current = unique.get(key);
-    const keep = richness(question) > richness(current) ? question : current;
+    const course=Number(isCourseQuestion(question))-Number(isCourseQuestion(current));
+    const keep = (course || richness(question)-richness(current))>0 ? question : current;
     const discard = keep === question ? current : question;
     migrateOrphanedQuestionData(discard.id, keep.id);
     if(keep !== current) unique.set(key, keep);
@@ -4387,7 +4402,6 @@ function lessonQuestionTarget(item) {
 function lessonQuestionsComplete(item) {
   return completedQuestions(item)>=lessonQuestionTarget(item);
 }
-function lessonFlashcardTarget() { return LESSON_MIN_FLASHCARDS; }
 function studyPlanReadingCompleted(item) {
   return Boolean(state.materials?.[STUDY_PLAN_READINGS[`${item.block}:${item.lessonOrder}`]]?.completed);
 }
@@ -4739,11 +4753,12 @@ function dailyStudyAction(date,targets=dailyStudyTargets(date)) {
   if(date===studyDateKey() && isPreviousStudy(studyTimeTracker.kind,studyTimeTracker.scheduleId)) oldMinutes += pendingStudyMinutes();
   const practiceUsed = Math.max(0,snapshot.minutes.questions+snapshot.minutes.flashcards-oldMinutes);
   const practiceRemaining = Math.max(0,practiceBudget-practiceUsed);
-  const oldRemaining = oldReview?.done ? 0 : Math.max(0,(oldReview?.minutes || (shortMode?25:10))-oldMinutes);
-  const due = dailyDueErrorProgress(date);
+  const oldRemaining = oldReview?.done ? 0 : Math.max(0,(oldReview?.minutes || (shortMode?25:0))-oldMinutes);
+  const courseIds=new Set(questionBank.filter(isCourseQuestion).map(question=>question.id));
+  const due = dailyDueErrorProgress(date).filter(([id])=>courseIds.has(id));
   const reviewTime = Math.min(remaining,shortMode ? 25 : Math.ceil(oldRemaining));
   const previousAction = due.length && reviewTime>0
-    ? {type:'review',title:'Revisar questões vencidas',minutes:reviewTime,limit:Math.min(due.length,Math.max(1,Math.floor(reviewTime/3)))}
+    ? {type:'review',title:'Revisar questões do curso',minutes:reviewTime,ids:due.slice(0,Math.max(1,Math.floor(reviewTime/3))).map(([id])=>id)}
     : oldReview && !oldReview.done && reviewTime>0
       ? {type:'previous',title:oldReview.item.topic,minutes:reviewTime,item:oldReview.item}
       : null;
@@ -4774,18 +4789,13 @@ function dailyStudyAction(date,targets=dailyStudyTargets(date)) {
   }
   const practiceTime = Math.min(remaining,shortMode ? remaining : Math.ceil(practiceRemaining));
   if(practiceTime>0) {
-    const unfinishedQuestions = entries.find(({item})=>!lessonQuestionsComplete(item))?.item;
-    if(!unfinishedQuestions) {
-      const withFlashcards = entries.find(({item})=>completedFlashcards(item)<lessonFlashcardTarget(item) && canStudyLessonFlashcards(item))?.item;
-      if(withFlashcards) return {type:'flashcards',title:withFlashcards.topic,minutes:practiceTime,item:withFlashcards};
-    }
-    const questions = unfinishedQuestions || entries.at(-1)?.item;
-    if(questions) return {type:'questions',title:questions.topic,minutes:practiceTime,item:questions,limit:Math.min(6,Math.max(1,Math.floor(practiceTime/4)))};
+    const questions = entries.find(({item})=>!lessonQuestionsComplete(item))?.item;
+    if(questions) return {type:'questions',title:questions.topic,minutes:practiceTime,item:questions,limit:Math.min(LESSON_MIN_QUESTIONS,Math.max(1,Math.floor(practiceTime/3)))};
   }
   if(previousAction) return previousAction;
   const pendingPrevious = previousBlockReviewSchedule().find(entry=>entry.date<date && !entry.done);
   if(pendingPrevious && (shortMode || oldRemaining>0)) return {type:'previous',title:pendingPrevious.item.topic,minutes:Math.min(remaining,pendingPrevious.minutes),item:pendingPrevious.item};
-  return {type:'mixed',title:'Questões mistas inéditas',minutes:Math.min(remaining,25),limit:Math.min(12,Math.floor(remaining/3))};
+  return entries.length ? null : {type:'course',title:'Questões do curso',minutes:Math.min(remaining,25)};
 }
 function startDailyStudyAction(date) {
   const next = dailyStudyAction(date);
@@ -4793,10 +4803,8 @@ function startDailyStudyAction(date) {
   if(next.type==='video') openPlannedStudySlot(next.item.id,next.index,next.minutes);
   else if(next.type==='material') openMaterialsForSchedule(next.item.id);
   else if(next.type==='questions') openQuestionsForSchedule(next.item.id,{maxQuestions:next.limit,reviewWhenDone:true});
-  else if(next.type==='flashcards') return startDailyLessonFlashcards(next.item,next.minutes);
-  else if(next.type==='previous') startPreviousLessonReview(next.item,next.minutes);
-  else if(next.type==='review') startCadernoReviewSession({limit:next.limit});
-  else if(next.limit>=3) startDiagnosticSimulado(next.limit,Math.min(next.minutes,next.limit*3));
+  else if(next.type==='previous') openQuestionsForSchedule(next.item.id,{review:true});
+  else if(next.type==='review') openCadernoReviewEntries(next.ids);
   else navigateToTab('questoes');
 }
 function renderDailyStudyBudget(date,{compact=false}={}) {
@@ -4805,8 +4813,8 @@ function renderDailyStudyBudget(date,{compact=false}={}) {
   const studied = formatDailyStudyTime(targets.snapshot.totalMinutes);
   const initiallyPlanned = formatDailyStudyTime(targets.planned);
   const remaining = formatDailyStudyTime(targets.remaining);
-  const actionLabels = {video:'Assistir trecho',material:'Abrir leitura',questions:'Praticar a aula',flashcards:'Revisar flashcards da aula (opcional)',previous:'Revisar tema anterior',review:'Revisar agora',mixed:'Fazer questões mistas'};
-  const label = next ? actionLabels[next.type] : 'Tempo de estudo concluído';
+  const actionLabels = {video:'Assistir trecho',material:'Abrir leitura',questions:'Praticar a aula',previous:'Revisar tema anterior',review:'Revisar agora',course:'Abrir questões do curso'};
+  const label = next ? actionLabels[next.type] : 'Pauta concluída';
   return `<div class="daily-budget" data-study-budget-date="${date}"><div class="daily-budget-totals"><div><small>Previsto</small><strong data-budget-planned>${initiallyPlanned}</strong></div><div><small>Realizado</small><strong data-budget-studied>${studied}</strong></div><div><small>${targets.short?'Restante da sessão curta':'Restante'}</small><strong data-budget-remaining>${remaining}</strong></div></div><div class="daily-budget-action"><div><h3>${label}</h3>${next?`<p>${escapeHtml(next.title)} · até ${next.minutes} min</p>`:''}</div><div class="study-plan-actions">${next?`<button ${compact?'':'id="dailyRandomChoice" '}type="button" class="icon-btn primary" data-start-daily-study="${date}">${next.type==='video'?'Retomar':'Começar'}</button>`:''}${!compact&&date===studyDateKey()?`<button type="button" class="tiny-btn" data-short-daily-study="${date}" aria-pressed="${Boolean(targets.short)}">${targets.short?'Voltar ao plano completo':'Sessão de 25 min'}</button>`:''}</div></div></div>`;
 }
 function currentWeekDates(date) {
@@ -13238,6 +13246,7 @@ function questionBankSummary() {
   let memory = 0;
   let knowledge = 0;
   questionBank.forEach(question => {
+    if(!isCourseQuestion(question)) return;
     const result = questionResult(question);
     if(!result) return;
     answered += 1;
@@ -13565,27 +13574,20 @@ async function openQuestionsForSchedule(scheduleId,{review=false,maxQuestions,re
   // A Missão pode abrir antes de qualquer coleção ter sido carregada. Busca
   // primeiro apenas o bloco desta aula, em vez de concluir prematuramente que
   // ela não possui questões ou esperar o banco completo.
-  if(!questionBank.some(question => String(question.collectionBlock) === questionBlock)) {
+  if(!questionBank.some(question => isCourseQuestion(question) && String(question.collectionBlock) === questionBlock)) {
     ui.qBlock = questionBlock;
     await loadLocalQuestionBank({initialOnly:true,preferredBlock:questionBlock});
   }
-  const linkedByTopic = questionBank.filter(question => questionMatchesSchedule(question,item)
-    || (questionBlock!==String(item.block) && String(question.collectionBlock)===questionBlock && canonicalTopic(question.topic)===canonicalTopic(item.topic)));
-  const direct = questionBank.filter(question => question.scheduleId === item.id && String(question.collectionBlock) === String(item.block));
-  // A ligação por bloco + tema é mais confiável do que um scheduleId legado
-  // criado antes da normalização dos nomes das aulas.
-  const allLinked = linkedByTopic.length ? linkedByTopic : direct;
-  const linked = reviewWhenDone && !review
-    ? allLinked.filter(question=>questionReadyForActiveReview(question,state.questionProgress?.[question.id]))
-    : allLinked;
+  const allLinked = questionBank.filter(question => isCourseQuestion(question) && (questionMatchesSchedule(question,item)
+    || (questionBlock!==String(item.block) && String(question.collectionBlock)===questionBlock && canonicalTopic(question.topic)===canonicalTopic(item.topic))));
+  const linked=allLinked.filter(question=>!questionQualityProfile(applyQuestionEdits(question)).pending);
   if(review) {
     const eligible = linked.filter(question=>questionReadyForActiveReview(question,state.questionProgress?.[question.id]));
     const eligibleIds = new Set(eligible.map(question=>question.id));
     const due = cadernoDueEntries().filter(entry=>eligibleIds.has(entry.id));
     if(due.length) { openCadernoReviewEntries(due.slice(0,4).map(entry=>entry.id)); return; }
     if(!eligible.length) {
-      if(reviewWhenDone) return openMaterialsForSchedule(scheduleId);
-      showStudyToast('Este tema tem revisão por flashcards ou material.');
+      showStudyToast('Não há questões do curso disponíveis para revisar neste tema.');
       return;
     }
     const unanswered = eligible.filter(question=>!questionResult(question));
@@ -13595,7 +13597,8 @@ async function openQuestionsForSchedule(scheduleId,{review=false,maxQuestions,re
   const plan=questionSessionPlan(item,linked);
   const {target,unanswered,openingExtras}=plan;
   if(!review && reviewWhenDone && !unanswered.length) {
-    return openQuestionsForSchedule(scheduleId,{review:true,reviewWhenDone:true});
+    showStudyToast('As questões disponíveis do curso nesta aula já foram respondidas.');
+    return;
   }
   if(!review && (target === 0 || !linked.length)) {
     showStudyToast(`Ainda não há questões vinculadas a ${item.topic}.`);
@@ -13658,61 +13661,6 @@ function openFlashcardsForSchedule(scheduleId) {
   ui.revealedCards = {};
   ui.flashcardSessionDone = false;
   navigateToTab('flashcards');
-}
-function lessonFlashcardQuota() {
-  return {
-    reviews:Math.max(0,n(state.flashcardSettings.reviewLimit)-flashcardDueReviewsToday()),
-    newCards:Math.max(0,n(state.flashcardSettings.newLimit)-flashcardNewToday())
-  };
-}
-function lessonFlashcardQueue(cards,quota=lessonFlashcardQuota()) {
-  const active=flashcardActiveRecords(cards);
-  const due=active.filter(card=>flashcardProgress(card).reviews && isFlashcardDue(card)).slice(0,quota.reviews);
-  const fresh=active.filter(card=>!flashcardProgress(card).reviews).slice(0,quota.newCards);
-  const remaining=quota.newCards-fresh.length;
-  const released=remaining>0 ? Math.min(remaining,Math.max(0,quota.newCards-flashcardReleasedToday())) : 0;
-  const waiting=released>0 ? cards.filter(card=>flashcardIsWaiting(card) && !flashcardIsSuspended(card)).slice(0,released) : [];
-  return [...due,...fresh,...waiting];
-}
-function canStudyLessonFlashcards(item) {
-  const quota=lessonFlashcardQuota();
-  if(!quota.reviews && !quota.newCards) return false;
-  const linked=flashcardsForSchedule(item.id);
-  if(lessonFlashcardQueue(linked,quota).length) return true;
-  const packageLesson=activePrivateFlashcards()?.metadata?.lessons.find(lesson=>lesson.block===n(item.block) && lesson.lessonOrder===n(item.lessonOrder));
-  if(!packageLesson?.cardCount || linked.some(card=>card.staticPackage)) return false;
-  return quota.newCards>0 || (quota.reviews>0 && Object.entries(state.flashcardProgress).some(([id,progress])=>
-    progress?.packageKey===packageLesson.key && n(progress.reviews)>0 && isFlashcardDue({id})));
-}
-async function startLessonFlashcardSession(item,minutes,{previous=false}={}) {
-  const owner = privateFlashcardAccount();
-  const pack = activePrivateFlashcards();
-  const hasPackageLesson=pack?.hasLesson(item.block,item.lessonOrder);
-  if(previous && !hasPackageLesson) return false;
-  try {
-    if(hasPackageLesson) await pack.loadLesson(item.block,item.lessonOrder);
-  } catch(error) {
-    console.warn('Falha ao carregar os flashcards da revisão.',error);
-  }
-  if(owner!==privateFlashcardAccount()) return false;
-  const cards=flashcardsForSchedule(item.id).filter(card=>!previous || card.staticPackage);
-  const limit=Math.max(1,Math.floor(minutes*60/Math.max(45,flashcardEstimatedSecondsPerReview())));
-  const candidates=lessonFlashcardQueue(cards).slice(0,limit);
-  if(releaseFlashcards(candidates.filter(flashcardIsWaiting).map(card=>card.id))) saveStateOnly();
-  if(!startFlashcardCustomSession(candidates,{kind:previous?'previous':'practice',label:item.topic,plannedMinutes:minutes})) return false;
-  ui.flashcardLesson=item.id;
-  navigateToTab('flashcards');
-  return true;
-}
-async function startDailyLessonFlashcards(item,minutes) {
-  const owner=privateFlashcardAccount();
-  if(await startLessonFlashcardSession(item,minutes)) return;
-  if(owner===privateFlashcardAccount()) openFlashcardsForSchedule(item.id);
-}
-async function startPreviousLessonReview(item, minutes) {
-  const owner=privateFlashcardAccount();
-  if(await startLessonFlashcardSession(item,minutes,{previous:true})) return;
-  if(owner === privateFlashcardAccount()) openQuestionsForSchedule(item.id,{review:true});
 }
 const QUESTION_SPECIALTY_GROUPS = [
   {
@@ -13781,13 +13729,19 @@ function filteredQuestions() {
   const cacheKey = JSON.stringify([ui.qFocusScheduleId || '', [...focusQuestionIds], ui.qBrowseMode, ui.qSpecialty, ui.qBlock, ui.qSource, ui.qTopic, ui.qStatus, normalizedTopic(ui.qSearch || ''), ui.justAnsweredId || '', n(ui.qFocusTarget), questionBank.length]);
   if(renderCache.questionFilterKey === cacheKey && Array.isArray(renderCache.questionFilterResults)) return renderCache.questionFilterResults;
   const focusItem = ui.qFocusScheduleId ? state.schedule.find(item => item.id === ui.qFocusScheduleId) : null;
+  const query=normalizedTopic(ui.qSearch || '');
   const filtered = questionBank.filter(question => {
+    if(!isCourseQuestion(question)) return false;
+    if(ui.qFocusScheduleId && !(focusQuestionIds.size ? focusQuestionIds.has(question.id) : questionMatchesSchedule(question,focusItem))) return false;
+    if(!focusQuestionIds.has(question.id) && ui.qBrowseMode==='block' && ui.qBlock!=='Todos' && String(question.collectionBlock)!==String(ui.qBlock)) return false;
+    if(ui.qBrowseMode==='specialty' && ui.qSpecialty!=='Todas' && questionSpecialtyGroup(question)!==ui.qSpecialty) return false;
+    if(ui.qSource!=='Todas' && (question.sourceLabel||question.source)!==ui.qSource) return false;
+    if(ui.qTopic!=='Todos' && question.topic!==ui.qTopic) return false;
     const effectiveQuestion = applyQuestionEdits(question);
     const quality = questionQualityProfile(effectiveQuestion);
     if(quality.pending && ui.qStatus !== 'Gabarito pendente') return false;
     const result = questionResult(effectiveQuestion);
-    const query = normalizedTopic(ui.qSearch || '');
-    const searchable = normalizedTopic([
+    if(query && !normalizedTopic([
       question.stem,
       question.area,
       question.specialty,
@@ -13795,15 +13749,8 @@ function filteredQuestions() {
       question.topic,
       question.sourceLabel || question.source,
       ...(Array.isArray(question.tags) ? question.tags : [])
-    ].filter(Boolean).join(' '));
-    const searchOk = !query || searchable.includes(query);
-    const focusOk = !ui.qFocusScheduleId || (focusQuestionIds.size ? focusQuestionIds.has(question.id) : questionMatchesSchedule(question, focusItem));
-    const specialty = questionSpecialtyGroup(question);
-    const specialtyOk = ui.qBrowseMode !== 'specialty' || ui.qSpecialty === 'Todas' || specialty === ui.qSpecialty;
-    const blockOk = ui.qBrowseMode !== 'block' || ui.qBlock === 'Todos' || String(question.collectionBlock) === String(ui.qBlock);
-    const sourceOk = ui.qSource === 'Todas' || (question.sourceLabel || question.source) === ui.qSource;
-    const topicOk = ui.qTopic === 'Todos' || question.topic === ui.qTopic;
-    const statusOk = question.id === ui.justAnsweredId
+    ].filter(Boolean).join(' ')).includes(query)) return false;
+    return question.id === ui.justAnsweredId
       || ui.qStatus === 'Todas'
       || (ui.qStatus === 'Não respondidas' && !result)
       || (ui.qStatus === 'Erradas' && result && !result.correct)
@@ -13811,7 +13758,6 @@ function filteredQuestions() {
       || (ui.qStatus === 'Gabarito pendente' && Boolean(question.answerPending && !effectiveQuestion.answer))
       || (ui.qStatus === 'Sem comentário' && !quality.hasExplanation)
       || (ui.qStatus === 'Gabarito suspeito' && Boolean(state.questionProgress[question.id]?.answerKeyIssue));
-    return searchOk && focusOk && specialtyOk && blockOk && sourceOk && topicOk && statusOk;
   });
   if(!ui.qFocusScheduleId || !n(ui.qFocusTarget)) {
     renderCache.questionFilterKey = cacheKey;
@@ -13980,7 +13926,7 @@ function navigateQuestionBy(delta) {
 function renderQuestionBank() {
   stopAutoStudy('video');
   if(ui.qRouteRestorePending && ui.qQuestionId) {
-    const routedQuestion=questionBank.find(item=>item.id===ui.qQuestionId);
+    const routedQuestion=questionBank.find(item=>item.id===ui.qQuestionId && isCourseQuestion(item));
     if(routedQuestion) {
       ui.qStatus='Todas';
       ui.qBlock=routedQuestion.collectionBlock||ui.qBlock;
@@ -13998,18 +13944,16 @@ function renderQuestionBank() {
   const focusItem = ui.qFocusScheduleId ? state.schedule.find(item => item.id === ui.qFocusScheduleId) : null;
   if(!['specialty','block'].includes(ui.qBrowseMode)) ui.qBrowseMode = 'specialty';
   if(ui.qSpecialty !== 'Todas') ui.qSpecialty = questionSpecialtyGroup(ui.qSpecialty);
-  const specialties = ['Todas', ...new Set(questionBank.map(questionSpecialtyGroup).filter(Boolean))]
+  const courseQuestions=questionBank.filter(isCourseQuestion);
+  const specialties = ['Todas', ...new Set(courseQuestions.map(questionSpecialtyGroup).filter(Boolean))]
     .sort((a,b)=>a === 'Todas' ? -1 : b === 'Todas' ? 1 : a.localeCompare(b, 'pt-BR'));
   if(!specialties.includes(ui.qSpecialty)) ui.qSpecialty = 'Todas';
   const catalogEntries=questionCatalogEntries();
-  const catalogKeys=new Set(catalogEntries.map(entry => String(entry.block)));
-  const customBlocks=[...new Set(questionBank.map(question => question.collectionBlock).filter(value => value !== undefined && value !== null && value !== '').map(String))]
-    .filter(block => !catalogKeys.has(block))
-    .sort((a,b)=>questionCollectionSort(a)-questionCollectionSort(b) || a.localeCompare(b,'pt-BR'));
   const officialEntries=catalogEntries.filter(entry => !entry.special && /^\d+$/.test(String(entry.block)));
+  if(ui.qBlock!=='Todos' && !officialEntries.some(entry=>String(entry.block)===String(ui.qBlock)) && !courseQuestions.some(question=>String(question.collectionBlock)===String(ui.qBlock))) ui.qBlock='Todos';
   const blockOption = block => `<option value="${escapeAttr(String(block))}" ${String(block)===String(ui.qBlock)?'selected':''}>${escapeHtml(questionCollectionLabel(block))}</option>`;
-  const blockSelectOptions = `<option value="Todos" ${ui.qBlock==='Todos'?'selected':''}>Todos os blocos carregados</option>${officialEntries.length?`<optgroup label="Blocos 1 a 30">${officialEntries.map(entry => blockOption(entry.block)).join('')}</optgroup>`:''}${customBlocks.length?`<optgroup label="Coleções pessoais">${customBlocks.map(blockOption).join('')}</optgroup>`:''}`;
-  const scopedByPrimary = questionBank.filter(q => ui.qBrowseMode === 'block'
+  const blockSelectOptions = `<option value="Todos" ${ui.qBlock==='Todos'?'selected':''}>Todos os blocos carregados</option>${officialEntries.map(entry => blockOption(entry.block)).join('')}`;
+  const scopedByPrimary = courseQuestions.filter(q => ui.qBrowseMode === 'block'
     ? ui.qBlock === 'Todos' || String(q.collectionBlock) === String(ui.qBlock)
     : ui.qSpecialty === 'Todas' || questionSpecialtyGroup(q) === ui.qSpecialty);
   const sources = ['Todas', ...new Set(scopedByPrimary.map(q => q.sourceLabel || q.source).filter(Boolean))];
@@ -14640,7 +14584,6 @@ function renderQuestionCommentPanel(question, result, highlights=[]) {
     ['error','Armadilha','!'],
     ...(hasKids ? [['kids','Criança','🧒']] : [])
   ];
-  const nextDisabled = ui.qIndex >= filteredQuestions().length - 1 ? 'disabled' : '';
   const declaredAnswer = String(question.comment || '').match(/(?:^|\n)\s*(?:Correta|Gabarito)\s*:\s*([A-E])\b/i)?.[1]?.toUpperCase() || '';
   const auditedMismatch = question.answerAudit === 'official-source' && declaredAnswer && declaredAnswer !== question.answer;
   if(auditedMismatch) return `<div class="question-comment-panel">
@@ -14649,8 +14592,10 @@ function renderQuestionCommentPanel(question, result, highlights=[]) {
   </div>`;
   return `<div class="question-comment-panel">
     <div class="comment-quick-nav"><button class="icon-btn" id="commentPrevQuestion" ${ui.qIndex===0?'disabled':''}>‹</button><button class="icon-btn primary" id="commentNextQuestion">Próx ›</button></div>
+    <details id="courseQuestionComment"${ui.openQuestionCommentId===question.id?' open':''}><summary>Ver comentário</summary>
     <div class="comment-tabs">${tabs.map(([value,label,icon]) => `<button class="${tab===value?'active':''} ${value}" data-comment-tab="${value}"><span>${icon}</span>${escapeHtml(label)}</button>`).join('')}</div>
     <div class="question-comment-card ${escapeAttr(tab)}"><strong>${escapeHtml(tabs.find(item => item[0] === tab)?.[1] || 'Comentário')}</strong><div>${renderCommentSectionContent(tab, sections[tab] || sections.analysis, highlights)}</div>${tab==='analysis' ? renderQuestionImageList(question.commentImages, `Comentário da questão ${question.number}`) : ''}</div>
+    </details>
   </div>`;
 }
 function renderCommentSectionContent(tab, text, highlights=[]) {
@@ -14948,8 +14893,10 @@ function bindQuestionActions(questions, question) {
     updateQuestionProgressField(question, textarea);
     textarea.focus();
   });
+  const comment=document.getElementById('courseQuestionComment');
+  if(comment) comment.ontoggle=()=>{if(comment.isConnected) ui.openQuestionCommentId=comment.open ? question.id : '';};
   document.querySelectorAll('[data-comment-tab]').forEach(button => button.onclick = e => {
-    const current = state.questionProgress[question.id] || {};
+    ui.openQuestionCommentId=question.id;
     setQuestionProgress(question.id,{ commentTab: e.currentTarget.dataset.commentTab });
     saveStateOnly();
     render();

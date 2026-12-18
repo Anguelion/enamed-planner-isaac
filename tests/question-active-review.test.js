@@ -72,7 +72,7 @@ test('marcar um acerto como chute na reflexão antecipa sua próxima revisão',(
   assert.equal(progress.nextReview,ctx.addDays(today,1));
 });
 
-test('o atalho de tema inclui o acerto frágil e o modo Hoje revê questões quando acabam as inéditas',async()=>{
+test('o atalho de revisão inclui o acerto frágil e Hoje encerra ao esgotar as inéditas',async()=>{
   const {ctx,state,item,question,answeredAt} = reviewFixture();
   const bank = [question('chute'),question('nova')];
   ctx.__setQuestionBank(bank);
@@ -84,8 +84,11 @@ test('o atalho de tema inclui o acerto frágil e o modo Hoje revê questões qua
 
   state.questionProgress.chute.nextReview = ctx.addDays(ctx.studyDateKey(),7);
   state.questionProgress.nova = {answeredAt,selected:'A',correct:true};
+  const notices=[];
+  ctx.showStudyToast=message=>notices.push(message);
   await ctx.openQuestionsForSchedule(item.id,{reviewWhenDone:true});
-  assert.deepEqual(sessions.at(-1),['chute','nova']);
+  assert.deepEqual(sessions,[['chute']]);
+  assert.match(notices[0],/questões disponíveis do curso.*respondidas/);
 });
 
 test('limitar as questões normais mantém o alvo absoluto e não abre uma sessão de revisão',async()=>{

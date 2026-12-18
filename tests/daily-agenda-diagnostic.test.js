@@ -19,17 +19,17 @@ test('pauta mantém os minutos originais de prática quando o vídeo é concluí
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-11';
+  const date='2026-12-15';
   const [{item,slot}] = ctx.plannedStudyEntries(date);
   assert.equal(ctx.dailyStudyAction(date).type,'video');
-  ctx.__getState().videoPlayer.watched[slot.videoId]=true;
-  ctx.getDayLog(date).lessonMinutes=56;
-  assert.equal(ctx.dailyStudyTargets(date).remaining,64);
+  for(const entry of ctx.plannedStudyEntries(date)) ctx.__getState().videoPlayer.watched[entry.slot.videoId]=true;
+  ctx.getDayLog(date).lessonMinutes=91;
+  assert.equal(ctx.dailyStudyTargets(date).remaining,29);
   assert.equal(ctx.dailyStudyAction(date).type,'questions');
-  assert.match(ctx.renderStudyPlanDay(date),/56 min de conteúdo · 49 min de questões da aula/);
-  ctx.__getUi().shortStudySession={date,target:81};
+  assert.match(ctx.renderStudyPlanDay(date),/91 min de conteúdo · 29 min de questões da aula/);
+  ctx.__getUi().shortStudySession={date,target:116};
   const short = ctx.dailyStudyAction(date);
-  assert.equal(short.type,'previous');
+  assert.equal(short.type,'questions');
   assert.equal(short.minutes,25);
   assert.equal(item.topic,'Medidas de Associação');
 });
@@ -40,21 +40,19 @@ test('antes da retomada Hoje antecipa a pauta e a Trilha abre na semana de iníc
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
   const sunday='2026-12-06';
-  const start='2026-12-11';
+  const start='2026-12-15';
   ctx.studyDateKey=()=>sunday;
   const dashboard=ctx.renderDashboardStudyPlan(sunday);
-  assert.match(dashboard,/Estudo de 11\/12\/2026/);
+  assert.match(dashboard,/Estudo de 15\/12\/2026/);
   assert.match(dashboard,/Medidas de Associação/);
   assert.match(dashboard,/data-study-budget-date="2026-12-06"/);
-  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-11"/);
+  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-15"/);
   assert.doesNotMatch(ctx.renderDashboardStudyPlan('2026-12-05'),/Medidas de Associação/);
   assert.equal(ctx.scheduleWeekAnchor(),start);
-  assert.match(ctx.renderScheduleDayPicker(),/Videoaulas na semana · 56min/);
-  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-11"/);
+  assert.match(ctx.renderScheduleDayPicker(),/Videoaulas na semana · 5h 13min/);
+  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-15"/);
   ctx.__getUi().scheduleWeekAnchor=sunday;
   assert.equal(ctx.scheduleWeekAnchor(),sunday);
-  ctx.__getUi().scheduleWeekAnchor='2026-12-14';
-  assert.match(ctx.renderScheduleDayPicker(),/Videoaulas na semana · 5h 32min/);
 });
 
 test('a agenda usa a posição mais recente do vídeo para exibir e estimar o trecho pendente',()=>{
@@ -62,7 +60,7 @@ test('a agenda usa a posição mais recente do vídeo para exibir e estimar o tr
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-11';
+  const date='2026-12-15';
   const {item,slot}=ctx.plannedStudyEntries(date)[0];
   const player=ctx.__getState().videoPlayer;
   player.progress[slot.videoId]={currentTime:slot.end,updatedAt:`${date}T13:00:00Z`};
@@ -74,31 +72,51 @@ test('a agenda usa a posição mais recente do vídeo para exibir e estimar o tr
   assert.doesNotMatch(ctx.renderStudyPlanDay(date),/min · visto/);
 });
 
-test('Começar abre uma sessão de flashcards se a meta de questões da aula já foi cumprida',async()=>{
+test('a pauta termina após vídeo e questões, mesmo com flashcards disponíveis',()=>{
   const ctx=loadPlannerSandbox();
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-11';
+  const date='2026-12-15';
   const {item,slot}=ctx.plannedStudyEntries(date)[0];
   const state=ctx.__getState();
   state.videoPlayer.watched[slot.videoId]=true;
   item.manualQ=10;
-  ctx.getDayLog(date).lessonMinutes=56;
+  for(const entry of ctx.plannedStudyEntries(date)) {
+    state.videoPlayer.watched[entry.slot.videoId]=true;
+    entry.item.manualQ=10;
+  }
+  ctx.getDayLog(date).lessonMinutes=91;
   const card={id:'card-da-aula',scheduleId:item.id,front:'Frente do teste',back:'Verso do teste',waiting:true};
   state.flashcardLibrary=[card];
   state.flashcardSettings.newLimit=1;
   assert.equal(ctx.statusOf(item),'Concluído');
-  assert.equal(ctx.dailyStudyAction(date).type,'flashcards');
+  assert.equal(ctx.dailyStudyAction(date),null);
+  assert.equal(card.waiting,true);
+});
+
+test('questões da aula e busca exibem só o curso, inclusive sem comentário',async()=>{
+  const ctx=loadPlannerSandbox();
+  ctx.__setOfficialSchedule(require('../official_schedule.json').items);
+  ctx.applyOfficialSchedule();
+  const item=ctx.__getState().schedule.find(row=>row.block===12 && row.lessonOrder===1);
+  const official={id:'curso',collectionBlock:12,topic:item.topic,scheduleId:item.id,stem:'Enunciado da questão semanal original?',options:{A:'Sim',B:'Não'},answer:'A',source:'QUESTÕES BLOCO 12 (SEMANAIS).txt'};
+  const extra={...official,id:'extra',source:'Questões complementares - Bloco 12',comment:'Comentário complementar mais longo para a mesma questão.'};
+  const personal={...official,id:'pessoal',personalImport:true};
+  const external={...official,id:'externa',collectionBlock:'anki:cardiologia'};
+  const dedup=ctx.deduplicateQuestions([extra,official]);
+  assert.equal(dedup[0].id,official.id);
+  ctx.__setQuestionBank([official,extra,personal,external]);
   const tabs=[];
   ctx.navigateToTab=tab=>tabs.push(tab);
-  await ctx.startDailyStudyAction(date);
-  assert.deepEqual(tabs,['flashcards']);
-  assert.equal(ctx.__getUi().flashcardCustomSessionIds[0],card.id);
-  assert.equal(ctx.__getUi().flashcardStudySession.plannedMinutes,49);
-  assert.equal(card.waiting,false);
-  state.flashcardSettings.newLimit=0;
-  assert.notEqual(ctx.dailyStudyAction(date).type,'flashcards');
+  await ctx.openQuestionsForSchedule(item.id,{maxQuestions:10,reviewWhenDone:true});
+  assert.deepEqual(tabs,['questoes']);
+  assert.deepEqual(Array.from(ctx.filteredQuestions(),q=>q.id),['curso']);
+  assert.equal(ctx.availableQuestionsForLesson(item),1);
+  ctx.__getState().questionProgress.curso={answeredAt:'2026-12-15T15:00:00Z',scheduleId:item.id,correct:true};
+  ctx.openMaterialsForSchedule=()=>{throw new Error('a pauta não deve abrir leitura ao esgotar as questões');};
+  await ctx.openQuestionsForSchedule(item.id,{maxQuestions:10,reviewWhenDone:true});
+  assert.deepEqual(tabs,['questoes']);
 });
 
 test('diagnóstico exclui itens respondidos ou repetidos e cobre Saúde Mental e Saúde Coletiva', () => {

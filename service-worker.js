@@ -1,4 +1,4 @@
-const CACHE_NAME = 'soqueromed-shell-v367';
+const CACHE_NAME = 'soqueromed-shell-v368';
 const APP_SHELL = [
   './',
   './manifest.webmanifest',
