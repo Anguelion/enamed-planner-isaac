@@ -19,7 +19,7 @@ test('pauta mantém os minutos originais de prática quando o vídeo é concluí
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-15';
+  const date='2026-12-21';
   const [{item,slot}] = ctx.plannedStudyEntries(date);
   assert.equal(ctx.dailyStudyAction(date).type,'video');
   for(const entry of ctx.plannedStudyEntries(date)) ctx.__getState().videoPlayer.watched[entry.slot.videoId]=true;
@@ -40,17 +40,17 @@ test('antes da retomada Hoje antecipa a pauta e a Trilha abre na semana de iníc
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
   const sunday='2026-12-06';
-  const start='2026-12-15';
+  const start='2026-12-21';
   ctx.studyDateKey=()=>sunday;
   const dashboard=ctx.renderDashboardStudyPlan(sunday);
-  assert.match(dashboard,/Estudo de 15\/12\/2026/);
+  assert.match(dashboard,/Estudo de 21\/12\/2026/);
   assert.match(dashboard,/Medidas de Associação/);
   assert.match(dashboard,/data-study-budget-date="2026-12-06"/);
-  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-15"/);
+  assert.doesNotMatch(dashboard,/data-study-budget-date="2026-12-21"/);
   assert.doesNotMatch(ctx.renderDashboardStudyPlan('2026-12-05'),/Medidas de Associação/);
   assert.equal(ctx.scheduleWeekAnchor(),start);
   assert.match(ctx.renderScheduleDayPicker(),/Videoaulas na semana · 5h 13min/);
-  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-15"/);
+  assert.match(ctx.renderScheduleDayPicker(),/data-schedule-day="2026-12-21"/);
   ctx.__getUi().scheduleWeekAnchor=sunday;
   assert.equal(ctx.scheduleWeekAnchor(),sunday);
 });
@@ -60,7 +60,7 @@ test('a agenda usa a posição mais recente do vídeo para exibir e estimar o tr
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-15';
+  const date='2026-12-21';
   const {item,slot}=ctx.plannedStudyEntries(date)[0];
   const player=ctx.__getState().videoPlayer;
   player.progress[slot.videoId]={currentTime:slot.end,updatedAt:`${date}T13:00:00Z`};
@@ -77,7 +77,7 @@ test('a pauta termina após vídeo e questões, mesmo com flashcards disponívei
   ctx.__setOfficialSchedule(require('../official_schedule.json').items);
   ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
   ctx.normalizeSyncedPlannerState();
-  const date='2026-12-15';
+  const date='2026-12-21';
   const {item,slot}=ctx.plannedStudyEntries(date)[0];
   const state=ctx.__getState();
   state.videoPlayer.watched[slot.videoId]=true;
@@ -139,6 +139,28 @@ test('diagnóstico exclui itens respondidos ou repetidos e cobre Saúde Mental e
   const result=ctx.simuladoResult({sourceType:'generated',questionIds:Array.from(selected,q=>q.id),answers:{mental:'A'}});
   assert.equal(result.byArea.find(area=>area.area==='Saúde Mental').correct,1);
   assert.equal(result.byArea.find(area=>area.area==='Saúde Coletiva').total,1);
+});
+
+test('o sábado mostra simulado de uma hora e permite retomar ou corrigir a tentativa',()=>{
+  const ctx=loadPlannerSandbox();
+  ctx.__setOfficialSchedule(require('../official_schedule.json').items);
+  ctx.__setVideoCatalog(require('../video_library/catalog.json').lessons);
+  ctx.normalizeSyncedPlannerState();
+  const date='2026-12-26';
+  ctx.__getUi().scheduleWeekAnchor=date;
+  assert.match(ctx.renderScheduleDayPicker(),/26\/12\/2026: Simulado/);
+  assert.equal(ctx.plannedStudyEntries(date).length,0);
+  assert.doesNotMatch(ctx.renderStudyPlanDay('2026-12-19'),/Começar simulado/);
+  assert.doesNotMatch(ctx.renderStudyPlanDay('2026-12-25'),/Começar simulado/);
+  assert.match(ctx.renderStudyPlanDay(date),/12 questões do curso · 36 min de prova · 24 min de correção/);
+  const run={id:'simulado-sabado',studyPlanDate:date};
+  ctx.__getState().simuladoRuns=[run];
+  assert.match(ctx.renderStudyPlanDay(date),/Retomar simulado/);
+  run.finishedAt='2026-12-26T13:00:00Z';
+  assert.match(ctx.renderStudyPlanDay(date),/Corrigir simulado/);
+  const course={id:'curso',collectionBlock:12,area:'Clínica Médica',stem:'Enunciado inédito do curso?',options:{A:'A1',B:'B1'},answer:'A',source:'QUESTÕES BLOCO 12 (SEMANAIS).txt',comment:'Comentário suficiente para o diagnóstico com correção.'};
+  ctx.__setQuestionBank([course,{...course,id:'complementar',stem:'Enunciado complementar?',source:'Questões complementares - Bloco 12'}]);
+  assert.deepEqual(Array.from(ctx.buildDiagnosticSimulado(12,{courseOnly:true}),q=>q.id),['curso']);
 });
 
 test('cartão-resposta do Inep corrige só itens válidos e mantém o número original', () => {

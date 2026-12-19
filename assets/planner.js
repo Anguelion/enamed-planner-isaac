@@ -116,14 +116,17 @@ const INITIAL_ROUTE = PlannerUX?.parseRoute(window.location.hash) || {tab:''};
 const LESSON_MIN_QUESTIONS = 10;
 const LESSON_MIN_FLASHCARDS = 10;
 const DAILY_STUDY_MINUTE_OPTIONS = [10, 25, 45, 90, 120];
-const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3','block12-duration-2026-12-07-v4','block12-duration-2026-12-10-v5','block12-duration-2026-12-11-v6'];
-const STUDY_PLAN_VERSION = 'block12-duration-2026-12-15-v7';
+const STUDY_PLAN_LEGACY_VERSIONS = ['block12-duration-2026-11-16-v1','block12-duration-2026-11-16-v2','block12-duration-2026-11-29-v3','block12-duration-2026-12-07-v4','block12-duration-2026-12-10-v5','block12-duration-2026-12-11-v6','block12-duration-2026-12-15-v7'];
+const STUDY_PLAN_VERSION = 'block12-duration-2026-12-21-v8';
 const STUDY_PLAN_START_BLOCK = 12;
-const STUDY_PLAN_START_DATE = '2026-12-15';
+const STUDY_PLAN_START_DATE = '2026-12-21';
 const STUDY_PLAN_DAILY_MINUTES = 120;
 const STUDY_PLAN_CONTENT_MINUTES = 100;
 const STUDY_PLAN_PRACTICE_MINUTES = 20;
 const STUDY_PLAN_BREAK_DATES = ['2026-11-20','2026-12-25','2027-01-01','2027-04-21'];
+const STUDY_PLAN_SIMULADO_QUESTIONS = 12;
+const STUDY_PLAN_SIMULADO_MINUTES = 36;
+const STUDY_PLAN_SIMULADO_REVIEW_MINUTES = 24;
 const PREVIOUS_REVIEW_QUESTION_BLOCK = {'9:9':8};
 const STUDY_PLAN_READINGS = {
   '27:2':'peconhentos-raiva-e-tetano',
@@ -818,7 +821,7 @@ function ensureDurationStudyPlan() {
     eligibleLessons:ordered.length,
     weekdaysOnly:true,
     studyBreakDates:[...STUDY_PLAN_BREAK_DATES],
-    method:'Aulas na ordem oficial, com até 100 minutos de conteúdo por dia útil e ao menos 20 minutos para questões do curso. Revisões dos blocos anteriores entram nos dias com tempo disponível.'
+    method:'Aulas na ordem oficial, com até 100 minutos de conteúdo por dia útil e ao menos 20 minutos para questões do curso. Revisões entram nos dias com tempo disponível. Simulado opcional aos sábados.'
   };
   state.schedulePlanVersion = STUDY_PLAN_VERSION;
   state.dashboardSettings ||= {};
@@ -4578,7 +4581,21 @@ function plannedStudySlotDone(item,slot) {
   if(slot.practice) return lessonQuestionsComplete(item);
   return studyPlanReadingCompleted(item);
 }
+function isStudyPlanSimuladoDate(date) {
+  const plan=state.reschedule;
+  return plan?.version===STUDY_PLAN_VERSION && date>=plan.effectiveFrom
+    && currentWeekDates(date)[0]<=plan.plannedFinishDate && PlannerUX.weekdayFor(date)===6
+    && !STUDY_PLAN_BREAK_DATES.includes(date);
+}
+function studyPlanSimuladoAttempt(date) {
+  return state.simuladoRuns?.find(run=>run.studyPlanDate===date && !run.abandonedAt);
+}
 function renderStudyPlanDay(date,items=scheduledLessonsOn(date),dashboard=false) {
+  if(isStudyPlanSimuladoDate(date)) {
+    const run=studyPlanSimuladoAttempt(date);
+    const action=run?.finishedAt?'Corrigir simulado':run?'Retomar simulado':'Começar simulado';
+    return `<section class="card study-plan-day"><div class="section-title"><div><h3>Simulado de ${fmtDate(date)}</h3><span class="muted">Opcional · ${STUDY_PLAN_SIMULADO_QUESTIONS} questões do curso · ${STUDY_PLAN_SIMULADO_MINUTES} min de prova · ${STUDY_PLAN_SIMULADO_REVIEW_MINUTES} min de correção</span></div><button type="button" class="tiny-btn" data-study-plan-simulado="${date}">${action}</button></div></section>`;
+  }
   const budget = dashboard && date===studyDateKey() ? renderDailyStudyBudget(date) : '';
   if(state.reschedule?.version!==STUDY_PLAN_VERSION) return budget ? `<section class="card study-plan-day">${budget}</section>` : '';
   const entries = plannedStudyEntries(date).filter(({item}) => items.includes(item));
@@ -4702,7 +4719,15 @@ function renderScheduleDayPicker() {
     const inBlock=ui.scheduleBlock==='Todos' || ui.scheduleBlock==='Atual' || String(item.block)===String(ui.scheduleBlock);
     return scheduleIncludesDate(item,day) && inBlock;
   }).length;
-  return `<div class="mission-days"><div class="mission-days-head"><div><h3>Aulas por dia</h3><span>${escapeHtml(weekLoad || 'Escolha uma data para ver as aulas do dia')}</span></div><button class="tiny-btn mission-day-all ${ui.scheduleDay?'':'active'}" type="button" data-schedule-day="" aria-pressed="${!ui.scheduleDay}">Todas as aulas</button></div><div class="mission-week"><button class="mission-week-nav" type="button" data-schedule-week="-7" aria-label="Semana anterior">${iconSvg('previous',{weight:'regular'})}</button>${days.map((day,index)=>{const count=countForDay(day);const selected=ui.scheduleDay===day;const isToday=day===today;return `<button class="mission-day ${selected?'active':''} ${isToday?'today':''}" type="button" data-schedule-day="${day}" aria-pressed="${selected}" aria-label="${labels[index]}, ${fmtDate(day)}: ${count} ${count===1?'aula':'aulas'}"><span>${labels[index]}</span><strong>${day.slice(8,10)}</strong><small>${isToday?'Hoje':`${count} ${count===1?'aula':'aulas'}`}</small></button>`;}).join('')}<button class="mission-week-nav" type="button" data-schedule-week="7" aria-label="Próxima semana">${iconSvg('next',{weight:'regular'})}</button><button class="tiny-btn mission-today-button" type="button" data-schedule-today>${iconSvg('calendar',{weight:'regular'})}<span>Ir para hoje</span></button></div></div>`;
+  const dayButtons=days.map((day,index)=>{
+    const count=countForDay(day);
+    const selected=ui.scheduleDay===day;
+    const isToday=day===today;
+    const simulado=isStudyPlanSimuladoDate(day);
+    const label=simulado?'Simulado':`${count} ${count===1?'aula':'aulas'}`;
+    return `<button class="mission-day ${selected?'active':''} ${isToday?'today':''}" type="button" data-schedule-day="${day}" aria-pressed="${selected}" aria-label="${labels[index]}, ${fmtDate(day)}: ${label}"><span>${labels[index]}</span><strong>${day.slice(8,10)}</strong><small>${isToday && !simulado?'Hoje':label}</small></button>`;
+  }).join('');
+  return `<div class="mission-days"><div class="mission-days-head"><div><h3>Aulas por dia</h3><span>${escapeHtml(weekLoad || 'Escolha uma data para ver as aulas do dia')}</span></div><button class="tiny-btn mission-day-all ${ui.scheduleDay?'':'active'}" type="button" data-schedule-day="" aria-pressed="${!ui.scheduleDay}">Todas as aulas</button></div><div class="mission-week"><button class="mission-week-nav" type="button" data-schedule-week="-7" aria-label="Semana anterior">${iconSvg('previous',{weight:'regular'})}</button>${dayButtons}<button class="mission-week-nav" type="button" data-schedule-week="7" aria-label="Próxima semana">${iconSvg('next',{weight:'regular'})}</button><button class="tiny-btn mission-today-button" type="button" data-schedule-today>${iconSvg('calendar',{weight:'regular'})}<span>Ir para hoje</span></button></div></div>`;
 }
 function lowQuestionRecallConfidence(value) {
   return n(value)>0 && n(value)<=40;
@@ -4764,6 +4789,11 @@ function dailyStudyAction(date,targets=dailyStudyTargets(date)) {
       : null;
 
   if(shortMode && previousAction) return previousAction;
+  const practiceTime = Math.min(remaining,shortMode ? remaining : Math.ceil(practiceRemaining));
+  const questionAction = item=>({
+    type:'questions',title:item.topic,minutes:practiceTime,item,
+    limit:Math.min(lessonQuestionTarget(item)-completedQuestions(item),Math.max(1,Math.floor(practiceTime/3)))
+  });
   if(!shortMode) {
     const contentLimit = Math.max(0,remaining-Math.min(20,Math.ceil(practiceRemaining))-Math.min(10,Math.ceil(oldRemaining)));
     if(contentLimit>0) {
@@ -4771,7 +4801,11 @@ function dailyStudyAction(date,targets=dailyStudyTargets(date)) {
         const slots = item.studySlots || [];
         for(let index=0;index<slots.length;index++) {
           const slot = slots[index];
-          if(slot.date>date || (date>=planStart && slot.date<planStart) || slot.practice) continue;
+          if(slot.date>date || (date>=planStart && slot.date<planStart)) continue;
+          if(slot.practice) {
+            if(practiceTime>0 && !lessonQuestionsComplete(item)) return questionAction(item);
+            continue;
+          }
           if(slot.videoId) {
             const {done,source} = plannedVideoOptions(item,slot);
             if(!done && source) {
@@ -4787,10 +4821,9 @@ function dailyStudyAction(date,targets=dailyStudyTargets(date)) {
       }
     }
   }
-  const practiceTime = Math.min(remaining,shortMode ? remaining : Math.ceil(practiceRemaining));
   if(practiceTime>0) {
     const questions = entries.find(({item})=>!lessonQuestionsComplete(item))?.item;
-    if(questions) return {type:'questions',title:questions.topic,minutes:practiceTime,item:questions,limit:Math.min(LESSON_MIN_QUESTIONS,Math.max(1,Math.floor(practiceTime/3)))};
+    if(questions) return questionAction(questions);
   }
   if(previousAction) return previousAction;
   const pendingPrevious = previousBlockReviewSchedule().find(entry=>entry.date<date && !entry.done);
@@ -6607,6 +6640,19 @@ function bindScheduleInputs() {
     }
     const reviewQuestions = event.target.closest?.('[data-open-review-questions]');
     if(reviewQuestions) { openQuestionsForSchedule(reviewQuestions.dataset.openReviewQuestions,{review:true}); return; }
+    const studySimulado=event.target.closest?.('[data-study-plan-simulado]');
+    if(studySimulado) {
+      const date=studySimulado.dataset.studyPlanSimulado;
+      if(!isStudyPlanSimuladoDate(date)) return;
+      const run=studyPlanSimuladoAttempt(date);
+      if(run) {
+        ui.activeSimRunId=run.id;
+        navigateToTab('simulados');
+      } else {
+        startDiagnosticSimulado(STUDY_PLAN_SIMULADO_QUESTIONS,STUDY_PLAN_SIMULADO_MINUTES,{studyPlanDate:date});
+      }
+      return;
+    }
     const planned=event.target.closest?.('[data-open-planned-date]');
     if(planned) {
       ui.scheduleWeekAnchor=ui.scheduleDay=planned.dataset.openPlannedDate;
@@ -6806,13 +6852,13 @@ function previousDiagnosticQuestions() {
   }
   return {ids,texts};
 }
-function buildDiagnosticSimulado(count) {
+function buildDiagnosticSimulado(count,{courseOnly=false}={}) {
   const target = Math.max(0,Math.floor(n(count)));
   if(!target) return [];
   const {ids,texts} = previousDiagnosticQuestions();
   const pools = new Map(shuffle(SIM_DIAGNOSTIC_AREAS).map(area=>[area,[]]));
   for(const question of shuffle(questionBank)) {
-    if(!question.id || ids.has(question.id)) continue;
+    if(!question.id || ids.has(question.id) || (courseOnly && !isCourseQuestion(question))) continue;
     const stem = normalizedTopic(question.stem || '');
     const effectiveStem = state.questionEdits?.[question.id]?.stem ? normalizedTopic(applyQuestionEdits(question).stem) : stem;
     if(!stem || !effectiveStem || texts.has(stem) || texts.has(effectiveStem) || !questionReadyForSimulation(question)) continue;
@@ -7231,7 +7277,7 @@ async function generateSimuladoRun() {
   if(!questions.length) { alert('Ainda não há questões carregadas para gerar o simulado.'); return; }
   startGeneratedSimulado(questions,requestedName,duration,targets);
 }
-async function startDiagnosticSimulado(count=12,duration=count*3) {
+async function startDiagnosticSimulado(count=12,duration=count*3,{studyPlanDate=''}={}) {
   if(simuladoGenerationPending || !StudyWorkspace.allowTab('simulados')) return;
   const requested = Math.max(1,Math.floor(n(count)));
   const button = document.getElementById('startDiagnosticSimulado');
@@ -7242,12 +7288,13 @@ async function startDiagnosticSimulado(count=12,duration=count*3) {
   try {
     if(!questionBankCatalogStatus().complete) await loadFullQuestionBank();
     if(state.simuladoRuns.some(run=>run.sourceType==='imported')) await loadImportedSimulados();
-    const questions = buildDiagnosticSimulado(requested);
+    const questions = buildDiagnosticSimulado(requested,{courseOnly:Boolean(studyPlanDate)});
     if(!questions.length) {showStudyToast('O banco carregado está sem questões inéditas aptas.'); return;}
     const actualDuration = Math.max(1,Math.min(n(duration)||requested*3,questions.length*3));
     const targets = Object.fromEntries(SIM_DIAGNOSTIC_AREAS.map(area=>[area,0]));
     questions.forEach(question=>{targets[simDiagnosticArea(question)] += 1;});
-    startGeneratedSimulado(questions,`Diagnóstico misto · ${questions.length} inéditas`,actualDuration,targets,{studyMode:'diagnostic',requestedQuestionCount:requested});
+    const name=studyPlanDate?`Simulado do curso · ${fmtDate(studyPlanDate)}`:`Diagnóstico misto · ${questions.length} inéditas`;
+    startGeneratedSimulado(questions,name,actualDuration,targets,{studyMode:'diagnostic',requestedQuestionCount:requested,...(studyPlanDate?{studyPlanDate}:{})});
   } catch(error) {
     console.warn('Falha ao preparar treino de questões inéditas:',error);
     showStudyToast('Não foi possível preparar o diagnóstico. Tente de novo.');

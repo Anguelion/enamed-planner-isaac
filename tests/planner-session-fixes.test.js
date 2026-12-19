@@ -167,7 +167,7 @@ test('o plano do bloco 12 distribui as partes medidas na ordem oficial e reserva
   assert.equal(state.reschedule.fromBlock,12);
   assert.equal(state.reschedule.dailyMinutes,120);
   assert.equal(state.dashboardSettings.studyMinutes,120);
-  assert.equal(slots[0].date,'2026-12-15');
+  assert.equal(slots[0].date,'2026-12-21');
   assert.equal(slots.at(-1).date,state.reschedule.plannedFinishDate);
   const byDate = Map.groupBy(slots,slot=>slot.date);
   state.reschedule.studyBreakDates.forEach(date => assert.equal(byDate.has(date),false,`${date} deve ficar livre`));
@@ -176,7 +176,7 @@ test('o plano do bloco 12 distribui as partes medidas na ordem oficial e reserva
     assert.ok(weekday>=1 && weekday<=5);
     assert.ok(entries.reduce((sum,entry)=>sum+entry.minutes,0)<=100,`${date} excedeu a carga de conteúdo`);
   });
-  assert.match(ctx.renderStudyPlanDay('2026-12-15'),/91 min de conteúdo · 29 min de questões da aula/);
+  assert.match(ctx.renderStudyPlanDay('2026-12-21'),/91 min de conteúdo · 29 min de questões da aula/);
   const split = lessons.find(item=>item.studySlots.some(slot=>slot.start>0));
   const second = split.studySlots.find(slot=>slot.start>0);
   assert.ok(ctx.scheduledLessonsOn(second.date).includes(split),'a continuação aparece na data em que deve ser vista');
@@ -195,8 +195,8 @@ test('a revisão cobre os temas dos blocos 1 a 11 na ordem e cabe no orçamento 
   const reviews = ctx.previousBlockReviewSchedule();
   assert.deepEqual(plain(reviews.map(({item})=>[item.block,item.lessonOrder,item.topic])),official.filter(item=>item.block<12).map(item=>[item.block,item.order,item.topic]));
   assert.equal(reviews.length,84);
-  assert.equal(reviews[0].date,'2026-12-16');
-  assert.equal(reviews.at(-1).date,'2027-05-07');
+  assert.equal(reviews[0].date,'2026-12-22');
+  assert.equal(reviews.at(-1).date,'2027-05-13');
   assert.equal(new Set(reviews.map(review=>review.date)).size,84);
   for(const {date,minutes} of reviews) {
     assert.ok(!state.reschedule.studyBreakDates.includes(date) && ![0,6].includes(new Date(`${date}T12:00:00`).getDay()));
@@ -257,7 +257,7 @@ test('a migração preserva o registro e a data da aula concluída e carrega o p
   const oldFirst = old.schedule.find(item=>item.id===first.id);
   assert.deepEqual(plain(first),plain(oldFirst));
   const next = state.schedule.find(item=>item.block===12 && item.lessonOrder===2);
-  assert.equal(next.date,'2026-12-15');
+  assert.equal(next.date,'2026-12-21');
   const merged = ctx.mergePlannerActivityState(state,old,true);
   assert.deepEqual(plain(merged.schedule.find(item=>item.id===next.id).studySlots),plain(next.studySlots));
   assert.equal(merged.reschedule.plannedFinishDate,state.reschedule.plannedFinishDate);
