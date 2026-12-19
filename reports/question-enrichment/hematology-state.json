@@ -7833,13 +7833,13 @@
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-fc36760766df035c": {
       "number": "1063i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-25T17:20:43.679Z",
-      "nextAttemptAt": "2026-12-09T17:20:43.679Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-19T21:26:39.324Z",
+      "nextAttemptAt": "2027-01-09T21:26:39.324Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-20-anos720181069c/",
+      "localAnswer": "A",
+      "remoteAnswer": "A"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-1679032bc78f2e67": {
       "number": "1064i",
@@ -7873,50 +7873,50 @@
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-6cb7371691f7349c": {
       "number": "1067i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-26T17:01:04.650Z",
-      "nextAttemptAt": "2026-12-10T17:01:04.650Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-19T21:26:46.005Z",
+      "nextAttemptAt": "2027-01-09T21:26:46.005Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-e-homem-5082bfe6768f/",
+      "localAnswer": "B",
+      "remoteAnswer": "B"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-3c4a2428980e8d0d": {
       "number": "1068i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-26T17:01:09.877Z",
-      "nextAttemptAt": "2026-12-10T17:01:09.877Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-19T21:26:52.136Z",
+      "nextAttemptAt": "2027-01-09T21:26:52.136Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Qual-seguintes-protei25fb7e8810/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-35bddd86a6035658": {
       "number": "1069i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-26T17:01:15.052Z",
-      "nextAttemptAt": "2026-12-10T17:01:15.052Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-19T21:26:58.750Z",
+      "nextAttemptAt": "2027-01-09T21:26:58.750Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Homem-46a-procura12640a5bb43/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-baa9b2f18c7475bc": {
       "number": "1070i",
-      "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-26T17:01:20.248Z",
-      "nextAttemptAt": "2026-12-10T17:01:20.248Z",
-      "sourceUrl": null,
-      "localAnswer": null,
-      "remoteAnswer": null
+      "status": "matched",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-19T21:27:04.617Z",
+      "nextAttemptAt": "2027-01-09T21:27:04.617Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/sindrome104336dadc/",
+      "localAnswer": "E",
+      "remoteAnswer": "E"
     },
     "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-b24c5c4e200462f5": {
       "number": "1071i",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-11-27T16:46:23.696Z",
-      "nextAttemptAt": "2026-12-11T16:46:23.696Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-19T21:27:10.716Z",
+      "nextAttemptAt": "2027-01-09T21:27:10.716Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8172,5 +8172,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-19T12:25:49.174Z"
+  "updatedAt": "2026-12-19T21:27:10.716Z"
 }

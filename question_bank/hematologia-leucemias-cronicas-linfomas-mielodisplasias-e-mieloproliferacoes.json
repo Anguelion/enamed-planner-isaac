@@ -2466,10 +2466,22 @@
       "tags": [
         "Hematologia",
         "Leucemias Crônicas Linfomas Mielodisplasias e Mieloproliferações",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Linfomas",
+        "Linfoma de Hodgkin (LH)",
+        "Quadro Clínico do Linfoma de Hodgkin (LH)",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516352545",
-      "ankiGuid": "l7Fdb{DT>:"
+      "ankiGuid": "l7Fdb{DT>:",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-20-anos720181069c/",
+        "sourceQuestionId": "4000044178",
+        "matchedAt": "2026-12-19T21:26:39.324Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-1679032bc78f2e67",
@@ -2622,10 +2634,24 @@
       "tags": [
         "Hematologia",
         "Leucemias Crônicas Linfomas Mielodisplasias e Mieloproliferações",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Leucemias",
+        "Introdução às leucemias",
+        "Leucemias crônicas",
+        "Classificação das leucemias crônicas",
+        "Leucemia mieloide crônica (LMC)",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516352549",
-      "ankiGuid": "x!%fHkHK,1"
+      "ankiGuid": "x!%fHkHK,1",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-e-homem-5082bfe6768f/",
+        "sourceQuestionId": "4000002510",
+        "matchedAt": "2026-12-19T21:26:46.005Z",
+        "confidence": 0.9945736434108527
+      }
     },
     {
       "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-3c4a2428980e8d0d",
@@ -2656,10 +2682,23 @@
       "tags": [
         "Hematologia",
         "Leucemias Crônicas Linfomas Mielodisplasias e Mieloproliferações",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Leucemias",
+        "Leucemias crônicas",
+        "Leucemia mieloide crônica (LMC)",
+        "Classificação da leucemia mieloide crônica - LMC (morfológica, citogenética e biologia molecular)",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516352550",
-      "ankiGuid": "J;($WX%Uay"
+      "ankiGuid": "J;($WX%Uay",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/Qual-seguintes-protei25fb7e8810/",
+        "sourceQuestionId": "4000114456",
+        "matchedAt": "2026-12-19T21:26:52.135Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-35bddd86a6035658",
@@ -2689,10 +2728,23 @@
       "tags": [
         "Hematologia",
         "Leucemias Crônicas Linfomas Mielodisplasias e Mieloproliferações",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Leucemias",
+        "Leucemias crônicas",
+        "Leucemia mieloide crônica (LMC)",
+        "Diagnóstico da leucemia mieloide crônica (LMC)",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516352551",
-      "ankiGuid": "K9qGJ7m@3)"
+      "ankiGuid": "K9qGJ7m@3)",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/Homem-46a-procura12640a5bb43/",
+        "sourceQuestionId": "4000096851",
+        "matchedAt": "2026-12-19T21:26:58.750Z",
+        "confidence": 0.9892307692307691
+      }
     },
     {
       "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-baa9b2f18c7475bc",
@@ -2723,10 +2775,23 @@
       "tags": [
         "Hematologia",
         "Leucemias Crônicas Linfomas Mielodisplasias e Mieloproliferações",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Leucemias",
+        "Leucemias crônicas",
+        "Leucemia mieloide crônica (LMC)",
+        "Diagnóstico da leucemia mieloide crônica (LMC)",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516352552",
-      "ankiGuid": "muwgJ7Q]Nu"
+      "ankiGuid": "muwgJ7Q]Nu",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/sindrome104336dadc/",
+        "sourceQuestionId": "4000087535",
+        "matchedAt": "2026-12-19T21:27:04.616Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-b24c5c4e200462f5",
