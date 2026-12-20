@@ -1,53 +1,87 @@
 {
-  "generatedAt": "2026-12-19T21:26:38.164Z",
+  "generatedAt": "2026-12-20T12:31:28.956Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
   "inspected": 6,
-  "changed": 5,
+  "changed": 6,
   "results": [
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-fc36760766df035c",
-      "number": "1063i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-de29359abb171844",
+      "number": "1072i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
       "changed": true,
       "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-20-anos720181069c/",
-      "sourceQuestionId": "4000044178",
-      "matchedAt": "2026-12-19T21:26:39.324Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/doenc-seguir-qual170db847d4/",
+      "sourceQuestionId": "4000027831",
+      "matchedAt": "2026-12-20T12:31:30.127Z",
       "similarity": {
         "stem": 1,
         "options": 1,
         "combined": 1
       },
-      "localAnswer": "A",
-      "remoteAnswer": "A",
+      "localAnswer": "C",
+      "remoteAnswer": "C",
+      "answerMismatch": false,
+      "tags": [
+        "Clínica Médica",
+        "Hematologia",
+        "Linfomas",
+        "Reumatologia",
+        "Doenças autoimunes do tecido conjuntivo",
+        "Síndrome de Sjögren",
+        "Manifestações clínicas",
+        "Sintomas constitucionais",
+        "Neoplasias"
+      ],
+      "comment": "Gabarito confirmado: C. Assunto: Neoplasias. Conduta/resposta: Síndrome de Sjögren.",
+      "candidates": [
+        "https://med.estrategia.com/public/questoes/doenc-seguir-qual170db847d4/"
+      ]
+    },
+    {
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-ab54359ff0e65b2e",
+      "number": "1073i",
+      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
+      "changed": true,
+      "status": "matched",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Diante-paciente-sexo4215e7a50a/",
+      "sourceQuestionId": "4000088379",
+      "matchedAt": "2026-12-20T12:31:36.833Z",
+      "similarity": {
+        "stem": 1,
+        "options": 1,
+        "combined": 1
+      },
+      "localAnswer": "D",
+      "remoteAnswer": "D",
       "answerMismatch": false,
       "tags": [
         "Clínica Médica",
         "Hematologia",
         "Linfomas",
         "Linfoma de Hodgkin (LH)",
-        "Quadro Clínico do Linfoma de Hodgkin (LH)"
+        "Patologia do Linfoma de Hodgkin (LH)"
       ],
-      "comment": "Gabarito confirmado: A. Assunto: Quadro Clínico do Linfoma de Hodgkin (LH). Conduta/resposta: Linfoma de Hodgkin subtipo esclerose nodular.",
+      "comment": "Gabarito confirmado: D. Assunto: Patologia do Linfoma de Hodgkin (LH). Conduta/resposta: Linfoma de Hodgkin",
       "candidates": [
-        "https://med.estrategia.com/public/questoes/paciente-20-anos720181069c/"
+        "https://med.estrategia.com/public/questoes/Diante-paciente-sexo4215e7a50a/",
+        "https://med.estrategia.com/public/questoes/Paciente-sexo113afac5560/"
       ]
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-6cb7371691f7349c",
-      "number": "1067i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-4a90328530fa1f0f",
+      "number": "1074i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
       "changed": true,
       "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-e-homem-5082bfe6768f/",
-      "sourceQuestionId": "4000002510",
-      "matchedAt": "2026-12-19T21:26:46.005Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/paciente-67-anos-idade86edd283e7/",
+      "sourceQuestionId": "4000049602",
+      "matchedAt": "2026-12-20T12:31:42.852Z",
       "similarity": {
-        "stem": 0.9922480620155039,
+        "stem": 1,
         "options": 1,
-        "combined": 0.9945736434108527
+        "combined": 1
       },
       "localAnswer": "B",
       "remoteAnswer": "B",
@@ -56,95 +90,62 @@
         "Clínica Médica",
         "Hematologia",
         "Leucemias",
-        "Introdução às leucemias",
         "Leucemias crônicas",
-        "Classificação das leucemias crônicas",
-        "Leucemia mieloide crônica (LMC)"
+        "Leucemia linfoide crônica (LLC)",
+        "Quadro clínico da leucemia linfoide crônica (LLC)",
+        "Diagnóstico da leucemia linfoide crônica (LLC)"
       ],
-      "comment": "Gabarito confirmado: B. Assunto: Leucemia mieloide crônica (LMC). Conduta/resposta: Leucemia mieloide crônica.",
+      "comment": "Gabarito confirmado: B. Assunto: Diagnóstico da leucemia linfoide crônica (LLC). Conduta/resposta: Leucemia linfocítica crônica.",
       "candidates": [
-        "https://med.estrategia.com/public/questoes/paciente-e-homem-5082bfe6768f/",
-        "https://med.estrategia.com/public/questoes/Paciente-50-anos82a347fde3/"
+        "https://med.estrategia.com/public/questoes/paciente-67-anos-idade86edd283e7/"
       ]
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-3c4a2428980e8d0d",
-      "number": "1068i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-5591703a152fbcd6",
+      "number": "1075i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
       "changed": true,
       "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Qual-seguintes-protei25fb7e8810/",
-      "sourceQuestionId": "4000114456",
-      "matchedAt": "2026-12-19T21:26:52.135Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Homem-70-anos4473d81004/",
+      "sourceQuestionId": "4000049515",
+      "matchedAt": "2026-12-20T12:31:49.278Z",
       "similarity": {
         "stem": 1,
         "options": 1,
         "combined": 1
       },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
+      "localAnswer": "C",
+      "remoteAnswer": "C",
       "answerMismatch": false,
       "tags": [
         "Clínica Médica",
         "Hematologia",
         "Leucemias",
         "Leucemias crônicas",
-        "Leucemia mieloide crônica (LMC)",
-        "Classificação da leucemia mieloide crônica - LMC (morfológica, citogenética e biologia molecular)"
+        "Leucemia linfoide crônica (LLC)"
       ],
-      "comment": "Gabarito confirmado: D. Assunto: Classificação da leucemia mieloide crônica - LMC (morfológica, citogenética e biologia molecular). Conduta/resposta: BCR-ABL1.",
+      "comment": "Gabarito confirmado: C. Assunto: Leucemia linfoide crônica (LLC). Conduta/resposta: Leucemia Linfocítica Crônica.",
       "candidates": [
-        "https://med.estrategia.com/public/questoes/Qual-seguintes-protei25fb7e8810/",
-        "https://med.estrategia.com/public/questoes/Qual-seguintes-protei23e7c8299f/"
+        "https://med.estrategia.com/public/questoes/Homem-70-anos4473d81004/",
+        "https://med.estrategia.com/public/questoes/Paciente-70-anos1241aa03910/"
       ]
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-35bddd86a6035658",
-      "number": "1069i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-d75c7eb74e655136",
+      "number": "1076i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
       "changed": true,
       "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Homem-46a-procura12640a5bb43/",
-      "sourceQuestionId": "4000096851",
-      "matchedAt": "2026-12-19T21:26:58.750Z",
-      "similarity": {
-        "stem": 0.9846153846153847,
-        "options": 1,
-        "combined": 0.9892307692307691
-      },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Leucemias",
-        "Leucemias crônicas",
-        "Leucemia mieloide crônica (LMC)",
-        "Diagnóstico da leucemia mieloide crônica (LMC)"
-      ],
-      "comment": "Gabarito confirmado: D. Assunto: Diagnóstico da leucemia mieloide crônica (LMC). Conduta/resposta: Leucemia mieloide crônica, esfregaço e cariótipo de medula óssea.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/Homem-46a-procura12640a5bb43/",
-        "https://med.estrategia.com/public/questoes/Homem-46-anos-queixa7758b8c503/"
-      ]
-    },
-    {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-baa9b2f18c7475bc",
-      "number": "1070i",
-      "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/sindrome104336dadc/",
-      "sourceQuestionId": "4000087535",
-      "matchedAt": "2026-12-19T21:27:04.616Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente-masculino-6853cab47379/",
+      "sourceQuestionId": "4000042811",
+      "matchedAt": "2026-12-20T12:31:55.309Z",
       "similarity": {
         "stem": 1,
         "options": 1,
         "combined": 1
       },
-      "localAnswer": "E",
-      "remoteAnswer": "E",
+      "localAnswer": "C",
+      "remoteAnswer": "C",
       "answerMismatch": false,
       "tags": [
         "Clínica Médica",
@@ -152,20 +153,43 @@
         "Leucemias",
         "Leucemias crônicas",
         "Leucemia mieloide crônica (LMC)",
-        "Diagnóstico da leucemia mieloide crônica (LMC)"
+        "Classificação da leucemia mieloide crônica - LMC (morfológica, citogenética e biologia molecular)",
+        "Quadro clínico da leucemia mieloide crônica (LMC)"
       ],
-      "comment": "Gabarito confirmado: E. Assunto: Diagnóstico da leucemia mieloide crônica (LMC). Conduta/resposta: Leucemia mieloide crônica.",
+      "comment": "Gabarito confirmado: C. Assunto: Quadro clínico da leucemia mieloide crônica (LMC). Conduta/resposta: Solicitar pesquisa do gene de fusão BCR abl por PCR em sangue periférico.",
       "candidates": [
-        "https://med.estrategia.com/public/questoes/sindrome104336dadc/"
+        "https://med.estrategia.com/public/questoes/Paciente-masculino-6853cab47379/"
       ]
     },
     {
-      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-b24c5c4e200462f5",
-      "number": "1071i",
+      "id": "anki-hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes-c8402d1b43e1af10",
+      "number": "1077i",
       "file": "question_bank/hematologia-leucemias-cronicas-linfomas-mielodisplasias-e-mieloproliferacoes.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
+      "changed": true,
+      "status": "matched",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Mulher-47-anos594bf2d873/",
+      "sourceQuestionId": "4000035498",
+      "matchedAt": "2026-12-20T12:32:01.571Z",
+      "similarity": {
+        "stem": 1,
+        "options": 1,
+        "combined": 1
+      },
+      "localAnswer": "B",
+      "remoteAnswer": "B",
+      "answerMismatch": false,
+      "tags": [
+        "Clínica Médica",
+        "Hematologia",
+        "Leucemias",
+        "Leucemias crônicas",
+        "Leucemia mieloide crônica (LMC)",
+        "Quadro clínico da leucemia mieloide crônica (LMC)"
+      ],
+      "comment": "Gabarito confirmado: B. Assunto: Quadro clínico da leucemia mieloide crônica (LMC). Conduta/resposta: Leucocitose, trombocitose, basofilia e presença de todos os tipos celulares da linhagem neutrofílica, sem atipias.",
+      "candidates": [
+        "https://med.estrategia.com/public/questoes/Mulher-47-anos594bf2d873/"
+      ]
     }
   ]
 }
