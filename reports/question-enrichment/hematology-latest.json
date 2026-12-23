@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:58:12.741Z",
+  "generatedAt": "2026-12-23T23:09:15.850Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
@@ -7,48 +7,48 @@
   "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-medicina-transfusional-2032482fdb59b1c0",
-      "number": "1019k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "id": "anki-hematologia-gamopatias-monoclonais-a65e59a6c8f3f058",
+      "number": "1008j",
+      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-4cdc7dab8a82fb15",
-      "number": "1020k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "id": "anki-hematologia-gamopatias-monoclonais-3336f8e8c87c439d",
+      "number": "1010j",
+      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-5ede119f907acaee",
-      "number": "1021k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "id": "anki-hematologia-gamopatias-monoclonais-9cfc04572db0f9ce",
+      "number": "1012j",
+      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-cca392f41bcd36b7",
-      "number": "1022k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "id": "anki-hematologia-gamopatias-monoclonais-2c1081ef3fd98e37",
+      "number": "1013j",
+      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-adce7d40d3f6dfe5",
-      "number": "1023k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-10a2fec4ecddf586",
+      "number": "1003a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-bb7e93932a9ad3ea",
-      "number": "1024k",
+      "id": "anki-hematologia-medicina-transfusional-714149fb112277aa",
+      "number": "1025k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
