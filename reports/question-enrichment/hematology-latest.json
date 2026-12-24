@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T14:00:40.952Z",
+  "generatedAt": "2026-12-24T23:02:04.448Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
@@ -7,48 +7,48 @@
   "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-anemias-macrociticas-59832abb742e60a0",
-      "number": "1023e",
-      "file": "question_bank/hematologia-anemias-macrociticas.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    },
-    {
-      "id": "anki-hematologia-medicina-transfusional-1e884bb91b4c8683",
-      "number": "1026k",
+      "id": "anki-hematologia-medicina-transfusional-5c5742d83068237c",
+      "number": "1031k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-be32fc86b477e7ee",
-      "number": "1027k",
+      "id": "anki-hematologia-medicina-transfusional-985ea1c437be5943",
+      "number": "1032k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-10615926b23df822",
-      "number": "1028k",
+      "id": "anki-hematologia-medicina-transfusional-cd3100456b9888c2",
+      "number": "1033k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-fb1ffbc313561f84",
-      "number": "1029k",
+      "id": "anki-hematologia-medicina-transfusional-bfbe206ad2207157",
+      "number": "1034k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-bc600fe9fb132bbb",
-      "number": "1030k",
+      "id": "anki-hematologia-medicina-transfusional-2cef2395bdd5aae5",
+      "number": "1035k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-a6b778ca14d3c114",
+      "number": "1036k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
