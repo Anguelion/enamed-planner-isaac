@@ -1676,10 +1676,20 @@
       "tags": [
         "Hematologia",
         "Medicina Transfusional",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Reações transfusionais",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516876904",
-      "ankiGuid": "hRYSy^Q5hL"
+      "ankiGuid": "hRYSy^Q5hL",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/assertiva-reacoes7dee00d06/",
+        "sourceQuestionId": "4000123278",
+        "matchedAt": "2026-12-26T21:58:41.618Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-medicina-transfusional-3a409973ee072618",
@@ -1709,10 +1719,19 @@
       "tags": [
         "Hematologia",
         "Medicina Transfusional",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516876905",
-      "ankiGuid": "q5-BdvHyCH"
+      "ankiGuid": "q5-BdvHyCH",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/reacoes-transfusionais901f18daa/",
+        "sourceQuestionId": "4000117230",
+        "matchedAt": "2026-12-26T21:58:47.714Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-medicina-transfusional-f369a2c7687ff87d",
@@ -1742,10 +1761,24 @@
       "tags": [
         "Hematologia",
         "Medicina Transfusional",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Mielodisplasias e mieloproliferações: outras alterações da medula óssea",
+        "Mielodisplasias/síndromes mielodisplásicas (SMD)",
+        "Reações transfusionais",
+        "Introdução às reações transfusionais",
+        "Classificação das reações transfusionais",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516876906",
-      "ankiGuid": "c>mW:lxHct"
+      "ankiGuid": "c>mW:lxHct",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente-com-sindrome424c7d5f6a/",
+        "sourceQuestionId": "4000079285",
+        "matchedAt": "2026-12-26T21:58:53.563Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-medicina-transfusional-727a8cbaaa21d8e1",
@@ -1776,10 +1809,23 @@
       "tags": [
         "Hematologia",
         "Medicina Transfusional",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Processamento especial",
+        "Irradiação",
+        "Reações transfusionais",
+        "Classificação das reações transfusionais",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516876907",
-      "ankiGuid": "el--}C4F<["
+      "ankiGuid": "el--}C4F<[",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente16309a8d04/",
+        "sourceQuestionId": "4000072573",
+        "matchedAt": "2026-12-26T21:58:59.661Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-medicina-transfusional-1a48f25e210c2676",
@@ -1810,10 +1856,22 @@
       "tags": [
         "Hematologia",
         "Medicina Transfusional",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Reações transfusionais",
+        "Introdução às reações transfusionais",
+        "Classificação das reações transfusionais",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516876908",
-      "ankiGuid": "rzFc>RFRPs"
+      "ankiGuid": "rzFc>RFRPs",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/Complicacoes92ab76f698/",
+        "sourceQuestionId": "4000044518",
+        "matchedAt": "2026-12-26T21:59:05.941Z",
+        "confidence": 1
+      }
     },
     {
       "id": "anki-hematologia-medicina-transfusional-a8fb88927ce560a1",
@@ -1844,10 +1902,20 @@
       "tags": [
         "Hematologia",
         "Medicina Transfusional",
-        "Anki"
+        "Anki",
+        "Clínica Médica",
+        "Hemocomponentes",
+        "Estratégia MED"
       ],
       "ankiNoteId": "1742516876909",
-      "ankiGuid": "nsNB$@k6AP"
+      "ankiGuid": "nsNB$@k6AP",
+      "enrichment": {
+        "source": "Estratégia MED",
+        "sourceUrl": "https://med.estrategia.com/public/questoes/indicacoes-clinicas14a68eea6d/",
+        "sourceQuestionId": "4000045959",
+        "matchedAt": "2026-12-26T21:59:12.151Z",
+        "confidence": 0.9921281464530891
+      }
     },
     {
       "id": "anki-hematologia-medicina-transfusional-72b8a2764932ba96",

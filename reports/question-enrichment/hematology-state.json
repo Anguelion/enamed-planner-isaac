@@ -8500,7 +8500,67 @@
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-4a60c17234512de0": {
+      "number": "1050k",
+      "status": "matched",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-26T21:58:41.618Z",
+      "nextAttemptAt": "2027-01-02T21:58:41.618Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/assertiva-reacoes7dee00d06/",
+      "localAnswer": "B",
+      "remoteAnswer": "B"
+    },
+    "anki-hematologia-medicina-transfusional-3a409973ee072618": {
+      "number": "1051k",
+      "status": "matched",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-26T21:58:47.714Z",
+      "nextAttemptAt": "2027-01-02T21:58:47.714Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/reacoes-transfusionais901f18daa/",
+      "localAnswer": "A",
+      "remoteAnswer": "A"
+    },
+    "anki-hematologia-medicina-transfusional-f369a2c7687ff87d": {
+      "number": "1052k",
+      "status": "matched",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-26T21:58:53.564Z",
+      "nextAttemptAt": "2027-01-02T21:58:53.564Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente-com-sindrome424c7d5f6a/",
+      "localAnswer": "A",
+      "remoteAnswer": "A"
+    },
+    "anki-hematologia-medicina-transfusional-727a8cbaaa21d8e1": {
+      "number": "1053k",
+      "status": "matched",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-26T21:58:59.661Z",
+      "nextAttemptAt": "2027-01-02T21:58:59.661Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente16309a8d04/",
+      "localAnswer": "C",
+      "remoteAnswer": "C"
+    },
+    "anki-hematologia-medicina-transfusional-1a48f25e210c2676": {
+      "number": "1054k",
+      "status": "matched",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-26T21:59:05.941Z",
+      "nextAttemptAt": "2027-01-02T21:59:05.941Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/Complicacoes92ab76f698/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
+    },
+    "anki-hematologia-medicina-transfusional-a8fb88927ce560a1": {
+      "number": "1055k",
+      "status": "matched",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-26T21:59:12.152Z",
+      "nextAttemptAt": "2027-01-02T21:59:12.152Z",
+      "sourceUrl": "https://med.estrategia.com/public/questoes/indicacoes-clinicas14a68eea6d/",
+      "localAnswer": "D",
+      "remoteAnswer": "D"
     }
   },
-  "updatedAt": "2026-12-26T13:21:18.596Z"
+  "updatedAt": "2026-12-26T21:59:12.152Z"
 }
