@@ -5744,9 +5744,9 @@
     "anki-hematologia-introducao-ao-estudo-das-anemias-1ca0a6f5b160992b": {
       "number": "1044a",
       "status": "not_found",
-      "attempts": 2,
-      "lastAttemptAt": "2026-12-13T21:51:15.851Z",
-      "nextAttemptAt": "2026-12-27T21:51:15.851Z",
+      "attempts": 3,
+      "lastAttemptAt": "2026-12-27T22:24:45.242Z",
+      "nextAttemptAt": "2027-01-17T22:24:45.242Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8600,7 +8600,17 @@
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
+    },
+    "anki-hematologia-medicina-transfusional-52f0357a1fea364b": {
+      "number": "1060k",
+      "status": "not_found",
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-27T22:24:50.462Z",
+      "nextAttemptAt": "2027-01-03T22:24:50.462Z",
+      "sourceUrl": null,
+      "localAnswer": null,
+      "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-27T13:31:15.902Z"
+  "updatedAt": "2026-12-27T22:24:50.462Z"
 }

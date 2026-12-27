@@ -1,54 +1,22 @@
 {
-  "generatedAt": "2026-12-27T13:30:48.964Z",
+  "generatedAt": "2026-12-27T22:24:44.858Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
-  "inspected": 6,
+  "inspected": 2,
   "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-8e6b2e18f0466905",
-      "number": "1070a",
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-1ca0a6f5b160992b",
+      "number": "1044a",
       "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
       "changed": false,
       "status": "not_found",
       "candidates": []
     },
     {
-      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-eb74092fdff86dbe",
-      "number": "1071a",
-      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    },
-    {
-      "id": "anki-hematologia-medicina-transfusional-72b8a2764932ba96",
-      "number": "1056k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    },
-    {
-      "id": "anki-hematologia-medicina-transfusional-1ffca26f5d6ec2d0",
-      "number": "1057k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    },
-    {
-      "id": "anki-hematologia-medicina-transfusional-53e9b5c3dd1a7fa1",
-      "number": "1058k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    },
-    {
-      "id": "anki-hematologia-medicina-transfusional-f03f696149ac910d",
-      "number": "1059k",
+      "id": "anki-hematologia-medicina-transfusional-52f0357a1fea364b",
+      "number": "1060k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",
