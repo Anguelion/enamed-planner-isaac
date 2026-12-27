@@ -1,188 +1,58 @@
 {
-  "generatedAt": "2026-12-26T21:58:40.658Z",
+  "generatedAt": "2026-12-27T13:30:48.964Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
   "inspected": 6,
-  "changed": 6,
+  "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-medicina-transfusional-4a60c17234512de0",
-      "number": "1050k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/assertiva-reacoes7dee00d06/",
-      "sourceQuestionId": "4000123278",
-      "matchedAt": "2026-12-26T21:58:41.618Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "B",
-      "remoteAnswer": "B",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Medicina transfusional",
-        "Reações transfusionais"
-      ],
-      "comment": "Gabarito confirmado: B. Assunto: Reações transfusionais. Conduta/resposta: O quadro clínico clássico de TRALI é dispneia, acompanhada de sinais de edema pulmonar sem turgência jugular ou edema periférico, com início nas primeiras horas após a transfusão.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/assertiva-reacoes7dee00d06/"
-      ]
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-8e6b2e18f0466905",
+      "number": "1070a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-3a409973ee072618",
-      "number": "1051k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/reacoes-transfusionais901f18daa/",
-      "sourceQuestionId": "4000117230",
-      "matchedAt": "2026-12-26T21:58:47.714Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "A",
-      "remoteAnswer": "A",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Medicina transfusional"
-      ],
-      "comment": "Gabarito confirmado: A. Assunto: Medicina transfusional. Conduta/resposta: Febre é uma reação precoce de uma série de reações transfusionais e deve ser motivo de interrupção da transfusão para evitar graves consequências.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/reacoes-transfusionais901f18daa/",
-        "https://med.estrategia.com/public/questoes/Com-as-reacoes9298561f1/"
-      ]
+      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-eb74092fdff86dbe",
+      "number": "1071a",
+      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-f369a2c7687ff87d",
-      "number": "1052k",
+      "id": "anki-hematologia-medicina-transfusional-72b8a2764932ba96",
+      "number": "1056k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente-com-sindrome424c7d5f6a/",
-      "sourceQuestionId": "4000079285",
-      "matchedAt": "2026-12-26T21:58:53.563Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "A",
-      "remoteAnswer": "A",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Mielodisplasias e mieloproliferações: outras alterações da medula óssea",
-        "Mielodisplasias/síndromes mielodisplásicas (SMD)",
-        "Medicina transfusional",
-        "Reações transfusionais",
-        "Introdução às reações transfusionais",
-        "Classificação das reações transfusionais"
-      ],
-      "comment": "Gabarito confirmado: A. Assunto: Classificação das reações transfusionais. Conduta/resposta: Leucócitos.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/Paciente-com-sindrome424c7d5f6a/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-727a8cbaaa21d8e1",
-      "number": "1053k",
+      "id": "anki-hematologia-medicina-transfusional-1ffca26f5d6ec2d0",
+      "number": "1057k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Paciente16309a8d04/",
-      "sourceQuestionId": "4000072573",
-      "matchedAt": "2026-12-26T21:58:59.661Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "C",
-      "remoteAnswer": "C",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Medicina transfusional",
-        "Processamento especial",
-        "Irradiação",
-        "Reações transfusionais",
-        "Classificação das reações transfusionais"
-      ],
-      "comment": "Gabarito confirmado: C. Assunto: Classificação das reações transfusionais. Conduta/resposta: Do enxerto contra hospedeiro transfusional.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/Paciente16309a8d04/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-1a48f25e210c2676",
-      "number": "1054k",
+      "id": "anki-hematologia-medicina-transfusional-53e9b5c3dd1a7fa1",
+      "number": "1058k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/Complicacoes92ab76f698/",
-      "sourceQuestionId": "4000044518",
-      "matchedAt": "2026-12-26T21:59:05.941Z",
-      "similarity": {
-        "stem": 1,
-        "options": 1,
-        "combined": 1
-      },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Medicina transfusional",
-        "Reações transfusionais",
-        "Introdução às reações transfusionais",
-        "Classificação das reações transfusionais"
-      ],
-      "comment": "Gabarito confirmado: D. Assunto: Classificação das reações transfusionais. Conduta/resposta: I - F; II - F; III - V.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/Complicacoes92ab76f698/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     },
     {
-      "id": "anki-hematologia-medicina-transfusional-a8fb88927ce560a1",
-      "number": "1055k",
+      "id": "anki-hematologia-medicina-transfusional-f03f696149ac910d",
+      "number": "1059k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": true,
-      "status": "matched",
-      "sourceUrl": "https://med.estrategia.com/public/questoes/indicacoes-clinicas14a68eea6d/",
-      "sourceQuestionId": "4000045959",
-      "matchedAt": "2026-12-26T21:59:12.151Z",
-      "similarity": {
-        "stem": 1,
-        "options": 0.9737604881769641,
-        "combined": 0.9921281464530891
-      },
-      "localAnswer": "D",
-      "remoteAnswer": "D",
-      "answerMismatch": false,
-      "tags": [
-        "Clínica Médica",
-        "Hematologia",
-        "Medicina transfusional",
-        "Hemocomponentes"
-      ],
-      "comment": "Gabarito confirmado: D. Assunto: Hemocomponentes. Conduta/resposta: Deveremos usar transfusão de plaquetas (para profilaxia) em pacientes com contagem recente (menos de 24 horas) < 50.000/mm³.",
-      "candidates": [
-        "https://med.estrategia.com/public/questoes/indicacoes-clinicas14a68eea6d/",
-        "https://med.estrategia.com/public/questoes/indicacoes-clinicas143e52f870/"
-      ]
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
     }
   ]
 }
