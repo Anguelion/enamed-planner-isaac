@@ -1,26 +1,9 @@
 {
-  "generatedAt": "2026-12-27T22:24:44.858Z",
+  "generatedAt": "2026-12-29T15:09:35.406Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
-  "inspected": 2,
+  "inspected": 0,
   "changed": 0,
-  "results": [
-    {
-      "id": "anki-hematologia-introducao-ao-estudo-das-anemias-1ca0a6f5b160992b",
-      "number": "1044a",
-      "file": "question_bank/hematologia-introducao-ao-estudo-das-anemias.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    },
-    {
-      "id": "anki-hematologia-medicina-transfusional-52f0357a1fea364b",
-      "number": "1060k",
-      "file": "question_bank/hematologia-medicina-transfusional.json",
-      "changed": false,
-      "status": "not_found",
-      "candidates": []
-    }
-  ]
+  "results": []
 }
