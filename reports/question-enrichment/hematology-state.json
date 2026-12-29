@@ -3764,9 +3764,9 @@
     "anki-hematologia-gamopatias-monoclonais-4b9d34c0be628d63": {
       "number": "1064j",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-12-08T18:42:05.688Z",
-      "nextAttemptAt": "2026-12-29T18:42:05.688Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-29T23:44:54.501Z",
+      "nextAttemptAt": "2027-01-26T23:44:54.501Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -4174,9 +4174,9 @@
     "anki-hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes-3da3e8e87ee50fb8": {
       "number": "1054b",
       "status": "not_found",
-      "attempts": 3,
-      "lastAttemptAt": "2026-12-08T18:42:10.871Z",
-      "nextAttemptAt": "2026-12-29T18:42:10.871Z",
+      "attempts": 4,
+      "lastAttemptAt": "2026-12-29T23:44:59.780Z",
+      "nextAttemptAt": "2027-01-26T23:44:59.780Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8174,9 +8174,9 @@
     "anki-hematologia-medicina-transfusional-572592d069715cb7": {
       "number": "1017k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-22T23:17:29.434Z",
-      "nextAttemptAt": "2026-12-29T23:17:29.434Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-29T23:45:05.063Z",
+      "nextAttemptAt": "2027-01-12T23:45:05.063Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8184,9 +8184,9 @@
     "anki-hematologia-medicina-transfusional-36c655c11234043d": {
       "number": "1018k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-22T23:17:55.488Z",
-      "nextAttemptAt": "2026-12-29T23:17:55.488Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-29T23:45:10.349Z",
+      "nextAttemptAt": "2027-01-12T23:45:10.349Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8612,5 +8612,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-27T22:24:50.462Z"
+  "updatedAt": "2026-12-29T23:45:10.349Z"
 }

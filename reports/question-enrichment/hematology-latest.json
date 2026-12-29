@@ -1,9 +1,42 @@
 {
-  "generatedAt": "2026-12-29T15:09:35.406Z",
+  "generatedAt": "2026-12-29T23:44:53.443Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
-  "inspected": 0,
+  "inspected": 4,
   "changed": 0,
-  "results": []
+  "results": [
+    {
+      "id": "anki-hematologia-gamopatias-monoclonais-4b9d34c0be628d63",
+      "number": "1064j",
+      "file": "question_bank/hematologia-gamopatias-monoclonais.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes-3da3e8e87ee50fb8",
+      "number": "1054b",
+      "file": "question_bank/hematologia-hemostasia-i-conceitos-basicos-e-anticoagulantes.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-572592d069715cb7",
+      "number": "1017k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-36c655c11234043d",
+      "number": "1018k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    }
+  ]
 }
