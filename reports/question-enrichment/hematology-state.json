@@ -8254,9 +8254,9 @@
     "anki-hematologia-medicina-transfusional-714149fb112277aa": {
       "number": "1025k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-23T23:09:45.164Z",
-      "nextAttemptAt": "2026-12-30T23:09:45.164Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-30T23:42:58.160Z",
+      "nextAttemptAt": "2027-01-13T23:42:58.160Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8612,5 +8612,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-30T14:30:02.937Z"
+  "updatedAt": "2026-12-30T23:42:58.160Z"
 }
