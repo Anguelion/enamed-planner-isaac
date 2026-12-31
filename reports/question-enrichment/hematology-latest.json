@@ -1,14 +1,46 @@
 {
-  "generatedAt": "2026-12-30T23:42:57.780Z",
+  "generatedAt": "2026-12-31T14:41:05.880Z",
   "area": "Hematologia",
   "mode": "write",
   "allowAnswerChanges": false,
-  "inspected": 1,
+  "inspected": 5,
   "changed": 0,
   "results": [
     {
-      "id": "anki-hematologia-medicina-transfusional-714149fb112277aa",
-      "number": "1025k",
+      "id": "anki-hematologia-medicina-transfusional-1e884bb91b4c8683",
+      "number": "1026k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-be32fc86b477e7ee",
+      "number": "1027k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-10615926b23df822",
+      "number": "1028k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-fb1ffbc313561f84",
+      "number": "1029k",
+      "file": "question_bank/hematologia-medicina-transfusional.json",
+      "changed": false,
+      "status": "not_found",
+      "candidates": []
+    },
+    {
+      "id": "anki-hematologia-medicina-transfusional-bc600fe9fb132bbb",
+      "number": "1030k",
       "file": "question_bank/hematologia-medicina-transfusional.json",
       "changed": false,
       "status": "not_found",

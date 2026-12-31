@@ -8264,9 +8264,9 @@
     "anki-hematologia-medicina-transfusional-1e884bb91b4c8683": {
       "number": "1026k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-24T14:00:46.632Z",
-      "nextAttemptAt": "2026-12-31T14:00:46.632Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-31T14:41:06.234Z",
+      "nextAttemptAt": "2027-01-14T14:41:06.234Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8274,9 +8274,9 @@
     "anki-hematologia-medicina-transfusional-be32fc86b477e7ee": {
       "number": "1027k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-24T14:00:51.852Z",
-      "nextAttemptAt": "2026-12-31T14:00:51.852Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-31T14:41:11.524Z",
+      "nextAttemptAt": "2027-01-14T14:41:11.524Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8284,9 +8284,9 @@
     "anki-hematologia-medicina-transfusional-10615926b23df822": {
       "number": "1028k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-24T14:00:57.081Z",
-      "nextAttemptAt": "2026-12-31T14:00:57.081Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-31T14:41:16.796Z",
+      "nextAttemptAt": "2027-01-14T14:41:16.796Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8294,9 +8294,9 @@
     "anki-hematologia-medicina-transfusional-fb1ffbc313561f84": {
       "number": "1029k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-24T14:01:02.253Z",
-      "nextAttemptAt": "2026-12-31T14:01:02.253Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-31T14:41:22.080Z",
+      "nextAttemptAt": "2027-01-14T14:41:22.080Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8304,9 +8304,9 @@
     "anki-hematologia-medicina-transfusional-bc600fe9fb132bbb": {
       "number": "1030k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-24T14:01:07.527Z",
-      "nextAttemptAt": "2026-12-31T14:01:07.527Z",
+      "attempts": 2,
+      "lastAttemptAt": "2026-12-31T14:41:27.360Z",
+      "nextAttemptAt": "2027-01-14T14:41:27.360Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8612,5 +8612,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-30T23:42:58.160Z"
+  "updatedAt": "2026-12-31T14:41:27.360Z"
 }
