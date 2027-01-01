@@ -8364,9 +8364,9 @@
     "anki-hematologia-medicina-transfusional-a6b778ca14d3c114": {
       "number": "1036k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-24T23:02:31.948Z",
-      "nextAttemptAt": "2026-12-31T23:02:31.948Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-01T15:04:52.648Z",
+      "nextAttemptAt": "2027-01-15T15:04:52.648Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8374,9 +8374,9 @@
     "anki-hematologia-medicina-transfusional-52b91d2dc976b14f": {
       "number": "1037k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-25T13:58:38.869Z",
-      "nextAttemptAt": "2027-01-01T13:58:38.869Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-01T15:04:58.161Z",
+      "nextAttemptAt": "2027-01-15T15:04:58.161Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8384,9 +8384,9 @@
     "anki-hematologia-medicina-transfusional-494a598a4eeb66c4": {
       "number": "1038k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-25T13:58:44.254Z",
-      "nextAttemptAt": "2027-01-01T13:58:44.254Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-01T15:05:03.659Z",
+      "nextAttemptAt": "2027-01-15T15:05:03.659Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8394,9 +8394,9 @@
     "anki-hematologia-medicina-transfusional-81c79c9b306ac145": {
       "number": "1039k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-25T13:58:49.547Z",
-      "nextAttemptAt": "2027-01-01T13:58:49.547Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-01T15:05:09.107Z",
+      "nextAttemptAt": "2027-01-15T15:05:09.107Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8404,9 +8404,9 @@
     "anki-hematologia-medicina-transfusional-10af20238606714e": {
       "number": "1040k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-25T13:58:54.857Z",
-      "nextAttemptAt": "2027-01-01T13:58:54.857Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-01T15:05:14.532Z",
+      "nextAttemptAt": "2027-01-15T15:05:14.532Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8414,9 +8414,9 @@
     "anki-hematologia-medicina-transfusional-2b7fb95565c59db8": {
       "number": "1041k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-25T13:59:00.128Z",
-      "nextAttemptAt": "2027-01-01T13:59:00.128Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-01T15:05:19.966Z",
+      "nextAttemptAt": "2027-01-15T15:05:19.966Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8612,5 +8612,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2026-12-31T23:41:39.842Z"
+  "updatedAt": "2027-01-01T15:05:19.966Z"
 }
