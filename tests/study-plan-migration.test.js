@@ -6,8 +6,8 @@ const { loadPlannerSandbox } = require('./planner-sandbox');
 
 const legacyVersion = 'block12-duration-2026-11-16-v1';
 const firstDay = '2026-11-16';
-const restartDay = '2026-12-21';
-const nextDay = '2026-12-22';
+const restartDay = '2027-01-04';
+const nextDay = '2027-01-05';
 const plain = value=>JSON.parse(JSON.stringify(value));
 
 function plannerWithLegacyDay() {
@@ -59,12 +59,12 @@ test('migra o trecho pendente do vídeo e mantém a parte estudada na data anter
   for(const {date,minutes} of ctx.previousBlockReviewSchedule()) {
     if(date<restartDay) continue;
     const planned = ctx.plannedStudyEntries(date).filter(({slot})=>!slot.practice).reduce((sum,{slot})=>sum+slot.minutes,0);
-    assert.ok(planned<=90);
-    assert.ok(120-planned-minutes>=20);
+    const reserved=ctx.previousBlockReviewSchedule().filter(r=>r.date===date).length*minutes+ctx.studyPlanSimuladoMinutes(date);
+    assert.ok(state.reschedule.dailyMinutes-planned-reserved>=20);
   }
 });
 
-test('recalcula a pauta de 21/12 e retoma do ponto salvo',()=>{
+test('recalcula a pauta de 04/01 e retoma do ponto salvo',()=>{
   const {ctx,state,first,second,video} = plannerWithLegacyDay();
   for(const item of [first,second]) {
     item.date=restartDay;
@@ -137,13 +137,15 @@ test('replaneja um plano v2 e conserva os slots de aulas concluídas',()=>{
   first.manualFC=10;
   state.previousBlockReviews={'1:1':{done:true,updatedAt:'2026-11-18T15:00:00Z'}};
   ctx.ensureDurationStudyPlan();
-  assert.equal(state.reschedule.version,'block12-duration-2026-12-21-v8');
+  assert.equal(state.reschedule.version,'block12-duration-2027-01-04-v9');
   assert.deepEqual(plain(first.studySlots),completedSlots);
   const reviews=ctx.previousBlockReviewSchedule();
   assert.equal(reviews[0].date,firstDay);
   const pending=reviews.filter(review=>!review.done);
   assert.ok(pending[0].date>=restartDay);
-  assert.equal(new Set(pending.map(review=>review.date)).size,pending.length);
+  const byDate=Map.groupBy(pending,review=>review.date);
+  assert.equal(byDate.size,56);
+  assert.ok([...byDate.values()].every(reviews=>reviews.length<=2));
   assert.ok(pending.every(review=>review.date>=restartDay));
 });
 
@@ -159,7 +161,7 @@ test('uma posição antiga não faz o calendário tratar o dia atual como já in
   assert.equal(moved.start,600);
 });
 
-test('a migração do plano de 30/11 abre em 21/12 pela ordem oficial e tira Bradiarritmias da abertura',()=>{
+test('a migração do plano de 30/11 abre em 04/01 pela ordem oficial e tira Bradiarritmias da abertura',()=>{
   const {ctx,state} = plannerWithLegacyDay();
   const oldVersion='block12-duration-2026-11-29-v3';
   state.schedulePlanVersion=oldVersion;
@@ -173,10 +175,10 @@ test('a migração do plano de 30/11 abre em 21/12 pela ordem oficial e tira Bra
   });
   assert.deepEqual(plain(ctx.plannedStudyEntries('2026-12-07').map(({item})=>item.lessonOrder)),[7]);
   ctx.ensureDurationStudyPlan();
-  assert.deepEqual(plain(ctx.plannedStudyEntries(restartDay).map(({item})=>item.lessonOrder)),[1,2]);
-  assert.deepEqual(plain(ctx.plannedStudyEntries(nextDay).map(({item})=>item.lessonOrder)),[3,4]);
-  assert.equal(lessons[6].studySlots[0].date,'2026-12-28');
-  assert.equal(state.reschedule.plannedFinishDate,'2027-05-20');
+  assert.deepEqual(plain(ctx.plannedStudyEntries(restartDay).map(({item})=>item.lessonOrder)),[1,2,3]);
+  assert.deepEqual(plain(ctx.plannedStudyEntries(nextDay).map(({item})=>item.lessonOrder)),[4,4,5,6]);
+  assert.equal(lessons[6].studySlots[0].date,'2027-01-06');
+  assert.equal(state.reschedule.plannedFinishDate,'2027-02-28');
   assert.match(ctx.renderStudyPlanDay(restartDay),/Medidas de Associação/);
   assert.doesNotMatch(ctx.renderStudyPlanDay(restartDay),/Bradiarritmias/);
 });
@@ -198,10 +200,10 @@ test('a retomada mantém a ordem quando uma parte de Dor Pélvica já consta com
   ctx.ensureDurationStudyPlan();
   const lessons=state.schedule.filter(item=>item.block===12);
   assert.equal(lessons[3].studySlots.length,1);
-  assert.equal(lessons[3].studySlots[0].date,'2026-12-23');
-  assert.equal(lessons[5].studySlots[0].date,'2026-12-24');
-  assert.equal(lessons[6].studySlots[0].date,'2026-12-28');
-  assert.equal(state.reschedule.plannedFinishDate,'2027-05-20');
+  assert.equal(lessons[3].studySlots[0].date,nextDay);
+  assert.equal(lessons[5].studySlots[0].date,nextDay);
+  assert.equal(lessons[6].studySlots[0].date,'2027-01-06');
+  assert.equal(state.reschedule.plannedFinishDate,'2027-02-28');
 });
 
 test('na retomada do plano de 15/12, as questões pendentes da primeira aula vêm antes da próxima aula',()=>{
@@ -269,7 +271,7 @@ test('preserva a revisão concluída e mantém acessível uma pendência com a m
   ctx.ensureDurationStudyPlan();
   assert.equal(state.previousBlockReviews['1:1'],done);
   assert.equal(state.reschedule.previousReviewDates['1:1'],restartDay);
-  assert.equal(state.reschedule.previousReviewDates['1:2'],nextDay);
+  assert.equal(state.reschedule.previousReviewDates['1:2'],restartDay);
   // Reproduz o calendário já salvo por uma versão que permitia a colisão.
   state.reschedule.previousReviewDates['1:2']=restartDay;
   assert.equal(ctx.previousBlockReviewForDate(restartDay).key,'1:2');
@@ -317,15 +319,15 @@ test('a retomada reaproveita o que já foi concluído no plano anterior sem exig
 
 test('equilibra dias consecutivos sem trocar a ordem das videoaulas',()=>{
   const ctx=loadPlannerSandbox();
-  const plan=minutes=>{
-    const lessons=minutes.map((duration,index)=>({id:`aula-${index}`,duration}));
-    return plain([...ctx.buildStudyPlan(lessons,item=>[{video:{id:item.id,durationSeconds:item.duration*60}}],restartDay,[]).slotsByLesson.values()].flat());
-  };
-  const balanced=plan([45,42,20]);
-  assert.deepEqual(balanced.map(slot=>[slot.videoId,slot.date]),[
-    ['aula-0',restartDay],['aula-1',nextDay],['aula-2',nextDay]
-  ]);
-  assert.deepEqual(plan([75,75]).map(slot=>[slot.date,slot.minutes]),[[restartDay,75],[nextDay,75]]);
+  const lessons=[45,42,20].map((duration,index)=>({id:`aula-${index}`,duration,manualQ:10}));
+  const {days}=ctx.studyPlanCalendar(restartDay,nextDay,[]);
+  const plan=ctx.buildStudyPlan(lessons,item=>[{video:{id:item.id,durationSeconds:item.duration*60}}],days);
+  const slots=plain([...plan.slotsByLesson.values()].flat());
+  assert.deepEqual([...new Set(slots.map(slot=>slot.videoId))],lessons.map(item=>item.id));
+  const load=[restartDay,nextDay].map(date=>slots.filter(slot=>slot.date===date).reduce((sum,slot)=>sum+slot.minutes,0));
+  assert.equal(slots.reduce((total,slot)=>total+slot.end-slot.start,0),107*60);
+  assert.ok(load[0]+load[1]>=107 && load[0]+load[1]<=108);
+  assert.ok(Math.abs(load[0]-load[1])<=18);
 });
 
 test('só aula e questões contam para completar uma aula e o bloco inteiro',()=>{
