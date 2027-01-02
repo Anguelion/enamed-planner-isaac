@@ -8464,9 +8464,9 @@
     "anki-hematologia-medicina-transfusional-b84073684a01e217": {
       "number": "1046k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-26T13:21:02.933Z",
-      "nextAttemptAt": "2027-01-02T13:21:02.933Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-02T13:51:50.874Z",
+      "nextAttemptAt": "2027-01-16T13:51:50.874Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8474,9 +8474,9 @@
     "anki-hematologia-medicina-transfusional-66d2cc1a558d7253": {
       "number": "1047k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-26T13:21:08.157Z",
-      "nextAttemptAt": "2027-01-02T13:21:08.157Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-02T13:51:56.078Z",
+      "nextAttemptAt": "2027-01-16T13:51:56.078Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8484,9 +8484,9 @@
     "anki-hematologia-medicina-transfusional-50d33b5e61b7b81e": {
       "number": "1048k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-26T13:21:13.406Z",
-      "nextAttemptAt": "2027-01-02T13:21:13.406Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-02T13:52:01.284Z",
+      "nextAttemptAt": "2027-01-16T13:52:01.284Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8494,9 +8494,9 @@
     "anki-hematologia-medicina-transfusional-7bda284cb08042dc": {
       "number": "1049k",
       "status": "not_found",
-      "attempts": 1,
-      "lastAttemptAt": "2026-12-26T13:21:18.596Z",
-      "nextAttemptAt": "2027-01-02T13:21:18.596Z",
+      "attempts": 2,
+      "lastAttemptAt": "2027-01-02T13:52:06.495Z",
+      "nextAttemptAt": "2027-01-16T13:52:06.495Z",
       "sourceUrl": null,
       "localAnswer": null,
       "remoteAnswer": null
@@ -8612,5 +8612,5 @@
       "remoteAnswer": null
     }
   },
-  "updatedAt": "2027-01-01T23:48:55.383Z"
+  "updatedAt": "2027-01-02T13:52:06.495Z"
 }
