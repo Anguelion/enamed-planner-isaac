@@ -13,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/auth-shell.css?v=20261029-1">
+<link rel="stylesheet" href="assets/auth-shell.css?v=20270101-1">
 <script defer src="assets/vendor/supabase.js"></script>
-<script defer src="assets/app-loader.js?v=20261029-1"></script>
+<script defer src="assets/app-loader.js?v=20270101-1"></script>
 </head>
 <body class="offline-priority auth-locked app-loading">
 <section class="login-screen" id="authPanel">
@@ -23,13 +23,18 @@
     <div class="login-mark">SQ</div>
     <h1>SÓqueroMed</h1>
     <p class="login-copy">Seu espaço privado de estudo para organizar aulas, questões, flashcards e revisões.</p>
-    <form class="auth-box" id="authForm">
+    <form class="auth-box" id="authForm" method="post">
       <input class="input" id="authEmail" type="email" autocomplete="email" inputmode="email" enterkeyhint="next" placeholder="Seu e-mail">
-      <input class="input" id="authPassword" type="password" autocomplete="current-password" minlength="6" enterkeyhint="go" placeholder="Sua senha">
+      <div class="auth-password-field">
+        <input class="input" id="authPassword" type="password" autocomplete="current-password" minlength="6" enterkeyhint="go" placeholder="Sua senha" aria-label="Senha">
+        <button type="button" class="auth-link" id="togglePassword" aria-controls="authPassword" aria-pressed="false">Mostrar</button>
+      </div>
       <div class="auth-actions">
         <button class="icon-btn primary" id="signInBtn" type="submit">Entrar</button>
       </div>
-      <div class="auth-message" id="authMessage">Acesso restrito à conta autorizada.</div>
+      <button type="button" class="auth-link" id="forgotPasswordBtn">Esqueci minha senha</button>
+      <div class="auth-message" id="authMessage" role="status" aria-live="polite">Acesso restrito à conta autorizada.</div>
+      <button type="button" class="auth-link" id="checkAccessBtn" hidden>Verificar conexão novamente</button>
     </form>
   </div>
 </section>

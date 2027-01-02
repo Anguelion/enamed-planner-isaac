@@ -20,3 +20,11 @@ body.app-loading.authenticated .login-screen{display:none}
 body.app-loading.authenticated:before{content:"Preparando seu plano de estudos…";position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#f5f8fb;color:var(--auth-muted);font-size:14px;font-weight:750}
 @media(max-width:520px){.login-screen{padding:14px}.login-card{padding:27px 20px;border-radius:20px}}
 @media(prefers-color-scheme:dark){body{background:#10181f}.login-card{background:#18242c;color:#eef7fa}.auth-box .input{background:#111b22;color:#eef7fa}.login-copy,.auth-message{color:#a9b9c4}body.app-loading.authenticated:before{background:#10181f;color:#a9b9c4}}
+
+.auth-password-field{display:flex;align-items:center;position:relative;min-width:0}
+.auth-box .auth-password-field .input{min-width:0;padding-right:86px}
+.auth-box .auth-link{border:none;background:none;color:var(--auth-blue);padding:5px 9px;font:inherit;font-size:14px;font-weight:650;cursor:pointer;min-height:36px}
+.auth-box .auth-link[hidden]{display:none}
+.auth-box .auth-link:disabled{opacity:.55;cursor:wait}
+.auth-password-field .auth-link{position:absolute;right:4px}
+@media(prefers-color-scheme:dark){.auth-box .auth-link{color:#83d6ff}}

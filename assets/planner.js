@@ -16347,7 +16347,7 @@ document.getElementById('authForm')?.addEventListener('submit', async event => {
   try {
     const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
     if(error || !data?.session) {
-      message.textContent = 'Não foi possível entrar. Confira o e-mail e a senha e tente novamente.';
+      message.textContent = window.plannerLoginErrorMessage?.(error) || 'Não foi possível entrar. Confira o e-mail e a senha e tente novamente.';
       return;
     }
     passwordInput.value='';
@@ -16356,8 +16356,7 @@ document.getElementById('authForm')?.addEventListener('submit', async event => {
     // depois da promessa de login e a tela não pode continuar bloqueada nesse meio-tempo.
     applyCloudAuthSession('SIGNED_IN',data.session);
   } catch(error) {
-    console.error('Falha no login:',error);
-    message.textContent = 'Não foi possível conectar agora. Confira sua internet e tente novamente.';
+    message.textContent = window.plannerLoginErrorMessage?.(error) || 'Não foi possível conectar agora. Confira sua internet e tente novamente.';
   } finally {
     if(button) button.disabled=false;
   }

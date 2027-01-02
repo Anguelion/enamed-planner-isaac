@@ -16,7 +16,7 @@ function classList(initial = []) {
   };
 }
 
-function createAuthHarness(authOverrides = {}) {
+function createAuthHarness(authOverrides = {}, {hash="",fetch}={}) {
   const root = path.resolve(__dirname, '..');
   const source = fs.readFileSync(path.join(root, 'assets/app-loader.js'), 'utf8');
   const bodyClasses = classList(['offline-priority', 'auth-locked', 'app-loading']);
@@ -26,11 +26,21 @@ function createAuthHarness(authOverrides = {}) {
   let authStateCallback = null;
   let createClientCalls = 0;
 
+  const control = id=>({
+    hidden:false,
+    addEventListener(type,handler) {listeners.set(id+':'+type,handler);},
+    setAttribute(key,value) {this[key]=value;},
+    checkValidity() {return this.value.includes('@');},
+    focus() {}
+  });
   const elements = {
+    togglePassword:control('togglePassword'),
+    forgotPasswordBtn:control('forgotPasswordBtn'),
+    checkAccessBtn:{...control('checkAccessBtn'),hidden:true},
     authPanel: { classList: panelClasses },
     authMessage: { textContent: '' },
-    authEmail: { value: 'aluno@example.com' },
-    authPassword: { value: 'segredo' },
+    authEmail: { ...control('authEmail'),value: 'aluno@example.com' },
+    authPassword: { ...control('authPassword'),type:'password',value: 'segredo' },
     signInBtn: { disabled: false },
     authForm: {
       addEventListener(type, handler) { listeners.set(type, handler); },
@@ -60,6 +70,7 @@ function createAuthHarness(authOverrides = {}) {
     }
   };
   const window = {
+    fetch,
     localStorage: {},
     supabase: { createClient() { createClientCalls += 1; return authClient; } },
     requestIdleCallback() {}
@@ -70,7 +81,8 @@ function createAuthHarness(authOverrides = {}) {
     window,
     document,
     navigator: {},
-    location: { protocol: 'https:', hostname: 'enamed-planner-isaac.pages.dev', reload() {} },
+    AbortController,
+    location: { hash,origin:'https://planner.example',replace(){listeners.set('redirected',true);},protocol: 'https:', hostname: 'enamed-planner-isaac.pages.dev', reload() {} },
     console: { ...console, error() {} },
     setTimeout,
     clearTimeout,
@@ -153,4 +165,87 @@ test('erro ao recuperar sessão informa indisponibilidade e mantém login dispon
   assert.equal(bodyClasses.contains('auth-locked'), true);
   assert.equal(bodyClasses.contains('app-loading'), false);
   assert.equal(typeof listeners.get('submit'), 'function');
+});
+
+test('a tela detecta a falta de conexão sem enviar credenciais e permite verificar de novo', async()=>{
+  let attempts=0;
+  const {listeners,elements,appendedScripts}=createAuthHarness({
+    getSession:async()=>({data:{session:null},error:null})
+  },{fetch:async(url,opts)=>{
+    attempts++;
+    assert.match(url,/\/auth\/v1\/settings$/);
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.body,undefined);
+    if(attempts===1) throw new TypeError('Failed to fetch');
+    return {ok:true};
+  }});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(elements.checkAccessBtn.hidden,false);
+  assert.match(elements.authMessage.textContent,/senha não pôde ser verificada/);
+  await listeners.get('checkAccessBtn:click')();
+  assert.equal(attempts,2);
+  assert.equal(elements.checkAccessBtn.hidden,true);
+  assert.match(elements.authMessage.textContent,/Serviço disponível/);
+  assert.equal(appendedScripts.length,0);
+});
+
+test('mostrar senha só altera a visibilidade e o envio volta a ocultá-la',async()=>{
+  const {listeners,elements}=createAuthHarness({signInWithPassword:async()=>({error:{code:'invalid_credentials'}})});
+  listeners.get('togglePassword:click')();
+  assert.equal(elements.authPassword.type,'text');
+  assert.equal(elements.togglePassword['aria-pressed'],'true');
+  await listeners.get('submit')({preventDefault(){}});
+  assert.equal(elements.authPassword.type,'password');
+  assert.equal(elements.authPassword.value,'segredo');
+  assert.match(elements.authMessage.textContent,/Confira o e-mail/);
+});
+
+test('recuperação exige e-mail válido e só solicita o link ao clicar, sem confirmar cadastro',async()=>{
+  const calls=[];
+  const {listeners,elements,appendedScripts}=createAuthHarness({
+    resetPasswordForEmail:async(email,options)=>{calls.push([email,options.redirectTo]);return {error:null};}
+  });
+  const request= listeners.get('forgotPasswordBtn:click');
+  elements.authEmail.value='';
+  await request();
+  assert.equal(calls.length,0);
+  elements.authEmail.value='aluno@example.com';
+  await request();
+  assert.deepEqual(calls,[['aluno@example.com','https://planner.example/']]);
+  assert.match(elements.authMessage.textContent,/Se o e-mail estiver cadastrado/);
+  assert.equal(appendedScripts.length,0);
+});
+
+test('a sessão de recuperação só permite alterar a senha após confirmação do Supabase',async()=>{
+  const session={user:{id:'teste',email:'aluno@example.com'}};
+  let updates=0;
+  const {listeners,elements,authStateCallback,appendedScripts}=createAuthHarness({
+    getSession:async()=>({data:{session},error:null}),
+    updateUser:async()=>{updates++;return {error:null};}
+  },{hash:'#type=recovery'});
+  await new Promise(resolve=>setImmediate(resolve));
+  authStateCallback('INITIAL_SESSION',session);
+  const submit=listeners.get('submit');
+  await submit({preventDefault(){}});
+  assert.equal(updates,0);
+  authStateCallback('PASSWORD_RECOVERY',session);
+  assert.equal(elements.authPassword.value,'');
+  assert.equal(elements.authPassword.autocomplete,'new-password');
+  assert.equal(elements.signInBtn.textContent,'Salvar nova senha');
+  elements.authPassword.value='nova-senha-ficticia';
+  await submit({preventDefault(){}});
+  assert.equal(updates,1);
+  assert.equal(elements.authPassword.value,'');
+  assert.equal(listeners.get('redirected'),true);
+  assert.equal(appendedScripts.length,0);
+});
+
+test('link expirado não muda senha nem dá acesso ao planner',async()=>{
+  const {elements,appendedScripts}=createAuthHarness({
+    getSession:async()=>({data:{session:null},error:null})
+  },{hash:'#type=recovery'});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(elements.authMessage.textContent,/expirou/);
+  assert.equal(elements.forgotPasswordBtn.hidden,false);
+  assert.equal(appendedScripts.length,0);
 });
